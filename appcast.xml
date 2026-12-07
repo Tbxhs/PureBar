@@ -3,6 +3,21 @@
     <channel>
         <title>PureBar</title>
         <item>
+            <title>2.8.0</title>
+            <pubDate>Mon, 07 Dec 2026 22:54:51 +0100</pubDate>
+            <sparkle:version>35</sparkle:version>
+            <sparkle:shortVersionString>2.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://tbxhs.github.io/PureBar/PureBar-2.8.0.zip" length="2817755" type="application/octet-stream" sparkle:edSignature="fvItIk1fBMpu4mbB1psP8DJtCtjC8A02oWX9T07C0Q4AmqC4kfAXwCwvNiot6o18yGue4ysR8um6uPHcBLV2Aw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://tbxhs.github.io/PureBar/PureBar35-34.delta" sparkle:deltaFrom="34" length="319594" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="L3+d1JR2DSVSubzwXr6ntZoDXzurVLN4yJqFAU8Oi+jgp7NFq58IRa5GrXwW7SZOqrxS5e0b3TOkWxpZenPpDA=="/>
+                <enclosure url="https://tbxhs.github.io/PureBar/PureBar35-33.delta" sparkle:deltaFrom="33" length="318430" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="vSU/rKH3RbOQHABNBxbHyXnvPeXBDij/zuTlOGdDVXdBF/xpBoxF+aUlZRdCzfeUCdHrhwrHS1hEzAkoN7TgCQ=="/>
+                <enclosure url="https://tbxhs.github.io/PureBar/PureBar35-32.delta" sparkle:deltaFrom="32" length="320554" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="C3odz+n3lf6jZieRKRUIf+kx+hrJjZIlvR8kj//H1NVJSOAnlSrKM1/xgoZbxPiRZK0tGQKb5QdW0Pg+zEJSCw=="/>
+                <enclosure url="https://tbxhs.github.io/PureBar/PureBar35-31.delta" sparkle:deltaFrom="31" length="329866" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="rFVeTyIAn4rLZ2/kJ5Ut7elCji5ivMgdq/rceouwgGgtqXChsEV54SXy3NLz9VrQHiw7DBvtvOA/BN+wqNIjCg=="/>
+                <enclosure url="https://tbxhs.github.io/PureBar/PureBar35-30.delta" sparkle:deltaFrom="30" length="333346" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="p6fNiW+vfttbgvJTUyPXLP6DXsQ4jmcIUuWqb4wnB3uBH3mjoCh3uA7vHD0T0UUbC02JIM8z1fI9U1QaL+jcDw=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>2.7.9</title>
             <pubDate>Wed, 23 Sep 2026 11:24:36 +0800</pubDate>
             <sparkle:version>34</sparkle:version>
@@ -30,21 +45,6 @@
                 <enclosure url="https://tbxhs.github.io/PureBar/PureBar33-30.delta" sparkle:deltaFrom="30" length="159226" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="vpXS9qQI559euNCCSIAPMMiJaE6AjpVQAya+dxxAfS/j68sK9WDre5pxS4WmaVrB0uT6qTPqRBZJNFPW7VqaAA=="/>
                 <enclosure url="https://tbxhs.github.io/PureBar/PureBar33-29.delta" sparkle:deltaFrom="29" length="161274" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="5zmeGfPLephvcY8NEZoWCdqO0hU6eUombzo9apvuxyDyWNpaW1t7hBvNgGDOs4QU3VS777YstkwWFmfSQzrjDg=="/>
                 <enclosure url="https://tbxhs.github.io/PureBar/PureBar33-28.delta" sparkle:deltaFrom="28" length="176582" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="yUvDxxGy7xG5ed9xIFBmlPebIDa9x3m2WIhDR22bjjFqTcuo51S2hzMx9F4ujJWApbBY1BWZlZfn395MtaglBw=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>2.7.7</title>
-            <pubDate>Wed, 23 Sep 2026 10:31:18 +0800</pubDate>
-            <sparkle:version>32</sparkle:version>
-            <sparkle:shortVersionString>2.7.7</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://tbxhs.github.io/PureBar/PureBar-2.7.7.zip" length="2800341" type="application/octet-stream" sparkle:edSignature="MH0Z3/lPYiSM7liq5789h7rYCJgEFiFxEj442vdk6YHKxhJ/lSFKVBNpF0XP/J0A2Hi2UtUQu4zx90qKwF6ZBA=="/>
-            <sparkle:deltas>
-                <enclosure url="https://tbxhs.github.io/PureBar/PureBar32-31.delta" sparkle:deltaFrom="31" length="149838" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="/7437imRegoUMMlUhuTJlbFZgETbdVBJfwiiZxoasVOW+PEvOLaHg1/TyP7HCkJJ61tSCZ43Y99kwu5Imi9hAw=="/>
-                <enclosure url="https://tbxhs.github.io/PureBar/PureBar32-30.delta" sparkle:deltaFrom="30" length="158610" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="9RvHn9TmCM9vmWV+motAgVQ/WBlWf6KRqqGCf/5fhK9E6F+LWluG05THJ8k9Pved/rfeWLMQeBFxpGh5dkkiDA=="/>
-                <enclosure url="https://tbxhs.github.io/PureBar/PureBar32-29.delta" sparkle:deltaFrom="29" length="157118" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="9p8CspgmMhLAg13IJCMQOdE3NHw5yQ+mKeor1oyWGg64GNiVPQniFUECEuYg1GKs5CHuuzgI+ZMZX+Sk7BGIAg=="/>
-                <enclosure url="https://tbxhs.github.io/PureBar/PureBar32-28.delta" sparkle:deltaFrom="28" length="172062" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="PRCjl417LF9oPvgENuAAlLEZV0VHzsStDKwbNkVLcs+Ng6LYv+8pw7cQpSGyHhVzwXDSYd0y2XvlR6IiCVboAQ=="/>
-                <enclosure url="https://tbxhs.github.io/PureBar/PureBar32-27.delta" sparkle:deltaFrom="27" length="183618" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="825968" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="LNsi8Z/mu6mBlThAB0SF0pobfiB16PP/N0C/pn0ztNKavI5u4KDHE5Kb+6InkN+75QJ31MFLHcA+GHvc0tabAw=="/>
             </sparkle:deltas>
         </item>
     </channel>
