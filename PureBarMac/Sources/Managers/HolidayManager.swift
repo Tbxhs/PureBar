@@ -19,6 +19,7 @@ enum HolidayType: Int {
 @MainActor
 final class HolidayManager {
   static let `default` = HolidayManager()
+  nonisolated static let defaultEndpoint = Constants.endpoint
 
   private var defaultData = [FileType]()
   private var cachedData = [FileType]()
@@ -47,11 +48,21 @@ final class HolidayManager {
   }
 
   func typeOf(year: Int, monthDay: String) -> HolidayType? {
-    // Prefer cached data (may include newer years) over default data
-    let allData = defaultsEnabled ? (cachedData + defaultData) : []
+    guard defaultsEnabled else {
+      return nil
+    }
 
-    for data in allData {
-      if let value = data[String(year)]?[monthDay], let type = HolidayType(rawValue: value) {
+    let yearKey = String(year)
+
+    // Prefer cached data (may include newer years) over default data
+    for data in cachedData {
+      if let value = data[yearKey]?[monthDay], let type = HolidayType(rawValue: value) {
+        return type
+      }
+    }
+
+    for data in defaultData {
+      if let value = data[yearKey]?[monthDay], let type = HolidayType(rawValue: value) {
         return type
       }
     }

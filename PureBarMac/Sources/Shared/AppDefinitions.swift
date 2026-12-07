@@ -16,7 +16,6 @@ import PureBarKit
  */
 enum Localized {
   enum General {
-    static let locale = String(localized: "en_US_POSIX", comment: "Stable locale identifier used to localize formatters or UI components")
     static let cancel = String(localized: "Cancel", comment: "Title for the \"Cancel\" button")
     static let learnMore = String(localized: "Learn More", comment: "Title for the \"Learn More\" button")
   }
@@ -26,18 +25,11 @@ enum Localized {
     // General
     static let buttonTitleNextMonth = String(localized: "Next Month", comment: "[Button] Move to the next month")
     static let buttonTitlePreviousMonth = String(localized: "Previous Month", comment: "[Button] Move to the previous month")
-    static let buttonTitleShowActions = String(localized: "Show Actions", comment: "[Button] Show actions as a popup menu")
     static let buttonTitleGotoToday = String(localized: "Go to Today", comment: "[Button] Go to today")
 
     // Menu
-    static let menuTitleGotoToday = String(localized: "Today", comment: "[Menu] Move to today")
-    static let menuTitleGotoMonth = String(localized: "Go to Month", comment: "[Menu] Select year and month")
-    static let menuTitleEnterMonth = String(localized: "Enter Month", comment: "[Menu] Enter a month using date picker")
     static let menuTitleAppearance = String(localized: "Appearance", comment: "[Menu] Change dark mode preference")
-    static let menuTitleClassicInterface = String(localized: "Classic Interface", comment: "[Menu] Whether to use classic interface in macOS Tahoe")
     static let menuTitleMenuBarIcon = String(localized: "Menu Bar Icon", comment: "[Menu] Section title for icons")
-    static let menuTitleMenuBarIconBasic = String(localized: "Basic Icons", comment: "[Menu] Section title for basic menu bar icons")
-    static let menuTitleMenuBarIconCustom = String(localized: "Custom", comment: "[Menu] Section title for custom menu bar icons")
     static let menuTitleFilledDate = String(localized: "Filled Date", comment: "[Menu] Use the current date as the menu bar icon, filled style")
     static let menuTitleOutlinedDate = String(localized: "Outlined Date", comment: "[Menu] Use the current date as the menu bar icon, outlined style")
     static let menuTitleCalendarIcon = String(localized: "Calendar Icon", comment: "[Menu] Use a calendar icon as the menu bar icon")
@@ -84,7 +76,6 @@ enum Localized {
     static let alertExplanationSetDateFormat = String(localized: "Enter date format, e.g., `M/d HH:mm`, `yyyy-MM-dd`. More examples: [Help](https://github.com/Tbxhs/PureBar/wiki/CustomDateFormat)", comment: "[Alert] Explanation and examples for custom date format")
     static let alertMessageSetSymbolName = String(localized: "Choose a Custom Icon", comment: "[Alert] Configure the SF Symbols icon name")
     static let alertExplanationSetSymbolName = String(localized: "Enter an SF Symbols name, e.g., `calendar`, `moon.fill`, `gear`. More examples: [Help](https://github.com/Tbxhs/PureBar/wiki/CustomSymbols)", comment: "[Alert] Explanation and examples for SF Symbols icon name")
-    static let alertMessageRelaunchRequired = String(localized: "Relaunch PureBar to apply the change.", comment: "[Alert] Message about relaunch after changing the interface")
     static let alertButtonTitleApplyChanges = String(localized: "Apply Changes", comment: "[Alert] Apply the custom date format")
     static let alertMessageFetchUpdates = String(localized: "Fetch Holiday Updates", comment: "[Alert] Title for fetch updates dialog")
     static let alertExplanationFetchUpdates = String(localized: "Enter the URL of a JSON file containing holiday data. The file will be downloaded and cached locally.", comment: "[Alert] Explanation for fetch updates")
@@ -97,7 +88,7 @@ enum Localized {
     static let accessibilityWeekdayArea = String(localized: "Weekday symbol area", comment: "[AX] Indicate the current group is for weekday symbols")
     static let accessibilityDateGridArea = String(localized: "Date grid area", comment: "[AX] Indicate the current group is for date grids")
     static let accessibilityEnterToSelectDates = String(localized: "Enter to select dates", comment: "[AX] Tell the user to enter the current collection to select dates")
-    static let accessibilityClickToRevealDate = String(localized: "Click to reveal the date in Calendar", comment: "[AX] Tell the user to click the grid to reveal the selected date in the Calendar app")
+    static let accessibilitySelectDate = String(localized: "Click to show events for this date", comment: "[AX] Tell the user to click the grid to view events for the selected date")
   }
 
   enum Calendar {
@@ -208,17 +199,12 @@ enum Localized {
 //
 // Note: double check availability and deployment target before adding new icons
 enum Icons {
-  static let bookmarkFill = "bookmark.fill"
   static let calendar = "calendar"
-  static let calendarBadgeClock = "calendar.badge.clock"
   static let chevronCompactBackward = "chevron.compact.backward"
   static let chevronCompactForward = "chevron.compact.forward"
-  static let circle = "circle"
   static let exclamationmarkTriangle = "exclamationmark.triangle"
   static let gear = "gear"
   static let locationFill = "location.fill"
-  static let menubarRectangle = "menubar.rectangle"
-  static let mustacheFill = "mustache.fill"
   static let wandAndSparkles = "wand.and.sparkles"
 }
 
@@ -226,8 +212,6 @@ enum Colors {
   static let controlAccent: NSColor = .controlAccentColor
   static let primaryLabel: NSColor = .labelColor
   static let secondaryLabel: NSColor = .secondaryLabelColor
-  static let systemTeal: NSColor = .systemTeal
-  static let systemOrange: NSColor = .systemOrange
 }
 
 enum FontSizes {
@@ -239,7 +223,6 @@ enum FontSizes {
 enum AlphaLevels {
   static let primary: Double = 1.0
   static let secondary: Double = 0.7
-  static let tertiary: Double = 0.4
 }
 
 // https://gist.github.com/eegrok/949034
@@ -247,7 +230,6 @@ extension UInt16 {
   static let kVK_ANSI_Q: Self = 0x0C
   static let kVK_ANSI_W: Self = 0x0D
   static let kVK_ANSI_P: Self = 0x23
-  static let kVK_Space: Self = 0x31
   static let kVK_Escape: Self = 0x35
   static let kVK_LeftArrow: Self = 0x7B
   static let kVK_RightArrow: Self = 0x7C

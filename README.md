@@ -15,7 +15,7 @@
 ## ✨ 功能特性
 
 - 📅 **农历与公历** - 同时显示农历和公历日期，可在偏好设置中关闭农历
-- 🎊 **公共假日** - 内置中国大陆、香港、台湾等地假日
+- 🎊 **公共假日** - 内置中国大陆公共假日，支持自定义数据源在线更新
 - 📆 **日历集成** - 无缝显示系统日历事件
 - 🎨 **图标自定义** - 支持多种菜单栏图标样式（日期、日历、系统符号、自定义格式）
 - 🌓 **外观适配** - 跟随系统、浅色或深色模式
@@ -39,11 +39,7 @@
 - **架构**: Apple Silicon (M1/M2/M3/M4) 或 Intel 芯片
 
 > [!NOTE]
-> PureBar 是**沙盒应用**，经过**代码签名**和 [**公证**](https://developer.apple.com/documentation/security/notarizing_macos_software_before_distribution) 认证，可安全使用。
->
-> **兼容旧版 macOS 的历史版本**：
-> - [macOS 13 (Ventura)](https://github.com/tbxhs/PureBar/releases/tag/macos-13)
-> - [macOS 14 (Sonoma)](https://github.com/tbxhs/PureBar/releases/tag/macos-14)
+> PureBar 为个人维护的开源免费构建，目前使用本地 ad-hoc 签名、**未经过 Apple 公证**。首次打开若被 macOS Gatekeeper 拦截，请在「系统设置 › 隐私与安全性」中点击「仍要打开」。
 
 ---
 
@@ -73,7 +69,7 @@
 
 - ✅ 日常使用 macOS
 - ✅ 需要快速查看农历日期
-- ✅ 需要查看中国大陆/港澳台公共假日
+- ✅ 需要查看中国大陆公共假日与调休
 - ✅ 希望在菜单栏集成系统日历
 - ✅ 喜欢极简、无干扰的应用设计
 - ✅ 重视开源和隐私安全

@@ -267,23 +267,6 @@
         }
       }
     },
-    "Basic Icons": {
-      "comment": "[Menu] Section title for basic menu bar icons",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "基础图标"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "基礎圖示"
-          }
-        }
-      }
-    },
     "Calendar Icon": {
       "comment": "[Menu] Use a calendar icon as the menu bar icon",
       "localizations": {
@@ -415,36 +398,19 @@
         }
       }
     },
-    "Classic Interface": {
-      "comment": "[Menu] Whether to use classic interface in macOS Tahoe",
+    "Click to show events for this date": {
+      "comment": "[AX] Tell the user to click the grid to view events for the selected date",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "经典界面"
+            "value": "点击查看该日期的日程"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "經典介面"
-          }
-        }
-      }
-    },
-    "Click to reveal the date in Calendar": {
-      "comment": "[AX] Tell the user to click the grid to reveal the selected date in the Calendar app",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击来在日历应用中显示该日期"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點選來在日曆程式中顯示該日期"
+            "value": "點選查看該日期的日程"
           }
         }
       }
@@ -479,23 +445,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "縮放顯示"
-          }
-        }
-      }
-    },
-    "Custom": {
-      "comment": "[Menu] Section title for custom menu bar icons",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自定义"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自訂"
           }
         }
       }
@@ -1498,23 +1447,6 @@
         }
       }
     },
-    "Enter Month": {
-      "comment": "[Menu] Enter a month using date picker",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "输入月份"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "輸入月份"
-          }
-        }
-      }
-    },
     "Enter an SF Symbols name, e.g., `calendar`, `moon.fill`, `gear`. More examples: [Help](https://github.com/Tbxhs/PureBar/wiki/CustomSymbols)": {
       "comment": "[Alert] Explanation and examples for SF Symbols icon name",
       "localizations": {
@@ -1725,25 +1657,22 @@
         }
       }
     },
-    "Go to Month": {
-      "comment": "[Menu] Select year and month",
+    "Go to Today": {
+      "comment": "[Button] Go to today",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "跳转至月份"
+            "value": "回到今天"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "跳轉至月份"
+            "value": "回到今天"
           }
         }
       }
-    },
-    "Go to Today": {
-      "comment": "[Button] Go to today"
     },
     "Guyu": {
       "comment": "The 6th solar term, always in Chinese",
@@ -2752,23 +2681,6 @@
         }
       }
     },
-    "Relaunch PureBar to apply the change.": {
-      "comment": "[Alert] Message about relaunch after changing the interface",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重启 LunarBar 以应用更改。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重啟 LunarBar 以套用變更。"
-          }
-        }
-      }
-    },
     "Roomy": {
       "comment": "[Menu] Content scale: roomy",
       "localizations": {
@@ -2820,41 +2732,6 @@
         }
       }
     },
-    "Set Symbol Name": {
-      "comment": "[Alert] Configure the system symbol name",
-      "extractionState": "stale",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "设置符号名称"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定符號名稱"
-          }
-        }
-      }
-    },
-    "Show Actions": {
-      "comment": "[Button] Show actions as a popup menu",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示操作"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "顯示操作"
-          }
-        }
-      }
-    },
     "Show Lunar Dates": {
       "comment": "[Menu] Show lunar dates in the calendar grid",
       "localizations": {
@@ -2895,7 +2772,22 @@
         }
       }
     },
-    "Sparkle updater is not configured. Please set SUFeedURL and SUPublicEDKey.": {},
+    "Sparkle updater is not configured. Please set SUFeedURL and SUPublicEDKey.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkle 更新组件未配置，请设置 SUFeedURL 和 SUPublicEDKey。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkle 更新元件未設定，請設定 SUFeedURL 和 SUPublicEDKey。"
+          }
+        }
+      }
+    },
     "Spring Festival": {
       "comment": "Chinese traditional festival",
       "localizations": {
@@ -2983,23 +2875,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "文字徽章（休和班）"
-          }
-        }
-      }
-    },
-    "Today": {
-      "comment": "[Menu] Move to today",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今天"
           }
         }
       }
@@ -3235,23 +3110,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "全天"
-          }
-        }
-      }
-    },
-    "en_US_POSIX": {
-      "comment": "Stable locale identifier used to localize formatters or UI components",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "zh-Hans"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "zh-Hant"
           }
         }
       }

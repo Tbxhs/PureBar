@@ -34,15 +34,6 @@ public extension DateFormatter {
     formatter.locale = .chinese
     return formatter
   }
-
-  static var localizedMonth: Self {
-    let formatter = Self()
-    formatter.locale = .autoupdatingCurrent
-
-    // E.g., Dec 2023 in en-US, 2023年12月 in zh-Hans
-    formatter.setLocalizedDateFormatFromTemplate("MMM y")
-    return formatter
-  }
 }
 
 // MARK: - Private

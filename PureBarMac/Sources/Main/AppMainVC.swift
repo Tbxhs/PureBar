@@ -16,6 +16,7 @@ final class AppMainVC: NSViewController {
   // States
   var monthDate = Date.now
   weak var popover: NSPopover?
+  private nonisolated(unsafe) var keyEventMonitor: Any?
 
   // Views
   private let scalableView = ScalableView()
@@ -23,6 +24,12 @@ final class AppMainVC: NSViewController {
   private let weekdayView = WeekdayView()
   private let dateGridView = DateGridView()
   private let eventListView = EventListView()
+
+  deinit {
+    if let keyEventMonitor {
+      NSEvent.removeMonitor(keyEventMonitor)
+    }
+  }
 
   // Factory function
   static func createPopover() -> NSPopover {
@@ -43,7 +50,6 @@ final class AppMainVC: NSViewController {
 
 extension AppMainVC {
   override func loadView() {
-    // Required prior to macOS Sonoma
     view = NSView(frame: CGRect(origin: .zero, size: Self.desiredContentSize))
     view.addScalableView(scalableView, scale: AppPreferences.General.contentScale.rawValue)
     Logger.log(.info, "AppMainVC.loadView finished")
@@ -62,7 +68,7 @@ extension AppMainVC {
     Logger.log(.info, "AppMainVC.viewWillAppear")
 
     updateAppearance()
-    updateCalendar(selectToday: true)
+    updateCalendar(selectToday: true, animated: false)
   }
 
   // MARK: - Updating
@@ -75,24 +81,20 @@ extension AppMainVC {
     view.window?.appearance = NSApp.appearance
   }
 
-  func updateCalendar(targetDate: Date = .now, selectToday: Bool = false) {
+  func updateCalendar(targetDate: Date = .now, selectToday: Bool = false, animated: Bool = true) {
     Logger.log(.info, "Updating calendar to target date: \(targetDate)")
     monthDate = targetDate
 
-    let solarYear = Calendar.solar.year(from: targetDate)
-    let lunarInfo = AppPreferences.Calendar.showLunarDates
-      ? LunarCalendar.default.info(of: solarYear)
-      : nil
-
     headerView.updateCalendar(date: targetDate)
-    dateGridView.updateCalendar(date: targetDate, lunarInfo: lunarInfo)
+    dateGridView.updateCalendar(
+      date: targetDate,
+      selectedDate: selectToday ? targetDate : nil,
+      animatedSelection: animated
+    )
 
-    // Clear selection and event list
-    dateGridView.clearSelection()
-    updateEventList(for: targetDate, events: [])
-
-    if selectToday {
-      selectTodayWithEvents()
+    if !selectToday {
+      dateGridView.clearSelection()
+      updateEventList(for: targetDate, events: [], animated: animated)
     }
   }
 
@@ -110,6 +112,11 @@ extension AppMainVC {
     updateCalendar(targetDate: Date.now, selectToday: true)
   }
 
+  func reloadCalendar() {
+    headerView.updateTodayButtonIcon()
+    dateGridView.reloadEvents()
+  }
+
   func reloadEvents() {
     Logger.log(.info, "Reloading events of the displayed month")
     dateGridView.reloadEvents()
@@ -120,8 +127,8 @@ extension AppMainVC {
     popover?.behavior = AppPreferences.General.pinnedOnTop ? .applicationDefined : .transient
   }
 
-  func updateEventList(for date: Date, events: [EKCalendarItem]) {
-    eventListView.updateEventsWithStorage(events)
+  func updateEventList(for date: Date, events: [EKCalendarItem], animated: Bool = true) {
+    eventListView.updateEvents(events)
 
     // Update view and popover size to accommodate event list
     let baseSize = Self.desiredContentSize
@@ -132,8 +139,8 @@ extension AppMainVC {
     let newSize = CGSize(width: baseSize.width, height: (baseSize.height + eventListHeight * contentScale).rounded())
 
     // Use animation for smooth size transitions (unless user prefers reduced motion)
-    if AppPreferences.Accessibility.reduceMotion {
-      // No animation for users who prefer reduced motion
+    if !animated || AppPreferences.Accessibility.reduceMotion {
+      // No animation for initial presentation or users who prefer reduced motion
       view.setFrameSize(newSize)
       popover?.contentSize = newSize
     } else {
@@ -154,11 +161,6 @@ extension AppMainVC {
 // MARK: - HeaderViewDelegate
 
 extension AppMainVC: HeaderViewDelegate {
-  // periphery:ignore:parameters sender
-  func headerView(_ sender: HeaderView, moveTo date: Date) {
-    updateCalendar(targetDate: date)
-  }
-
   // periphery:ignore:parameters sender
   func headerView(_ sender: HeaderView, moveBy offset: Int) {
     updateCalendar(moveBy: offset, unit: .month)
@@ -203,27 +205,6 @@ private extension AppMainVC {
     )
   }
 
-  func selectTodayWithEvents() {
-    let today = Date.now
-    Task {
-      let startOfDay = Calendar.solar.startOfDay(for: today)
-      let endOfDay = Calendar.solar.endOfDay(for: today)
-      let events = CalendarManager.default.items(from: startOfDay, to: endOfDay)
-      let todayEvents = AppPreferences.Calendar.pastEventsStyle.displayed(
-        events.filter {
-          $0.overlaps(startOfDay: startOfDay, endOfDay: endOfDay)
-        }.oldestToNewest
-      )
-
-      await MainActor.run {
-        // Only select today if we're still viewing this month
-        guard Calendar.solar.month(from: monthDate) == Calendar.solar.month(from: today) else { return }
-        dateGridView.selectDate(today)
-        updateEventList(for: today, events: todayEvents)
-      }
-    }
-  }
-
   func setUp() {
     let view = scalableView.container
     let margin = AppDesign.contentMargin
@@ -233,9 +214,9 @@ private extension AppMainVC {
     view.addSubview(headerView)
 
     // Set up date selection callback
-    dateGridView.onDateSelected = { [weak self] date, events in
+    dateGridView.onDateSelected = { [weak self] date, events, animated in
       Logger.log(.info, "Date selected: \(date) events=\(events.count)")
-      self?.updateEventList(for: date, events: events)
+      self?.updateEventList(for: date, events: events, animated: animated)
     }
 
     // Set up event click callback
@@ -287,17 +268,14 @@ private extension AppMainVC {
   }
 
   func observeKeyEvents() {
-    NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+    keyEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
       guard let self, self.view.window?.isKeyWindow == true else {
         return event
       }
 
       switch event.keyCode {
       case .kVK_Escape:
-        if self.dateGridView.cancelHighlight() {
-          return nil
-        }
-
+        self.dateGridView.cancelHighlight()
         return event
       case .kVK_LeftArrow:
         self.updateCalendar(moveBy: -1, unit: .month)

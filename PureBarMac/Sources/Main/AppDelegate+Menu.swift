@@ -1,5 +1,5 @@
 //
-//  AppMainVC+Menu.swift
+//  AppDelegate+Menu.swift
 //  PureBarMac
 //
 //  Created by cyan on 12/28/23.
@@ -13,13 +13,51 @@ import ServiceManagement
 
 // MARK: - Internal
 
-extension AppMainVC {
-  enum MenuConstants {
-    @MainActor static let menuIconSize: Double = AppDesign.menuIconSize
+@MainActor
+extension AppDelegate {
+  var menuItemPreferences: NSMenuItem {
+    let menu = NSMenu()
+
+    menu.addItem(menuItemPastEvents)
+    menu.addItem(menuItemMenuBarIcon)
+    menu.addItem(menuItemAppearance)
+    menu.addItem(menuItemCalendars)
+    menu.addItem(menuItemPublicHolidays)
+    menu.addItem(menuItemAccessibility)
+    menu.addSeparator()
+    menu.addItem(menuItemLaunchAtLogin)
+
+    let item = NSMenuItem(title: Localized.UI.menuTitlePreferences)
+    item.submenu = menu
+    return item
   }
 
-  // MARK: - Flattened Menu Items
+  var menuItemAboutAndHelp: NSMenuItem {
+    let menu = NSMenu()
 
+    menu.addItem(menuItemAbout)
+    menu.addItem(menuItemCheckForUpdates)
+
+    let item = NSMenuItem(title: Localized.UI.menuTitleAboutAndHelp)
+    item.submenu = menu
+    return item
+  }
+
+  var menuItemQuit: NSMenuItem {
+    let item = NSMenuItem(title: Localized.UI.menuTitleQuit, action: nil, keyEquivalent: "q")
+    item.keyEquivalentModifierMask = .command
+    item.addAction {
+      NSApp.terminate(nil)
+    }
+
+    return item
+  }
+}
+
+// MARK: - Private
+
+@MainActor
+private extension AppDelegate {
   var menuItemMenuBarIcon: NSMenuItem {
     let menu = NSMenu()
 
@@ -42,7 +80,7 @@ extension AppMainVC {
     // Calendar Icon
     menu.addItem({
       let item = NSMenuItem(title: Localized.UI.menuTitleCalendarIcon)
-      item.image = AppIconFactory.createCalendarIcon(pointSize: MenuConstants.menuIconSize)
+      item.image = AppIconFactory.createCalendarIcon(pointSize: AppDesign.menuIconSize)
       item.setOn(AppPreferences.General.menuBarIcon == .calendar)
       item.addAction {
         AppPreferences.General.menuBarIcon = .calendar
@@ -56,7 +94,7 @@ extension AppMainVC {
     menu.addItem(createCustomIconItem(
       item: {
         let item = NSMenuItem(title: Localized.UI.menuTitleSystemSymbol)
-        item.image = .with(symbolName: Icons.gear, pointSize: MenuConstants.menuIconSize)
+        item.image = .with(symbolName: Icons.gear, pointSize: AppDesign.menuIconSize)
         item.setOn(AppPreferences.General.menuBarIcon == .systemSymbol)
         return item
       }(),
@@ -82,7 +120,7 @@ extension AppMainVC {
     menu.addItem(createCustomIconItem(
       item: {
         let item = NSMenuItem(title: Localized.UI.menuTitleCustomFormat)
-        item.image = .with(symbolName: Icons.wandAndSparkles, pointSize: MenuConstants.menuIconSize)
+        item.image = .with(symbolName: Icons.wandAndSparkles, pointSize: AppDesign.menuIconSize)
         item.setOn(AppPreferences.General.menuBarIcon == .custom)
         return item
       }(),
@@ -120,7 +158,7 @@ extension AppMainVC {
       (Localized.UI.menuTitleDark, Appearance.dark),
     ].forEach { (title: String, appearance: Appearance) in
       menu.addItem(withTitle: title) { [weak self] in
-        self?.updateAppearance(appearance)
+        self?.applyAppearance(appearance)
       }
       .setOn(AppPreferences.General.appearance == appearance)
     }
@@ -135,13 +173,7 @@ extension AppMainVC {
     ].forEach { (title: String, scale: ContentScale) in
       menu.addItem(withTitle: title) { [weak self] in
         AppPreferences.General.contentScale = scale
-        self?.closePopover()
-
-        if let delegate = NSApp.delegate as? AppDelegate {
-          delegate.openPanel()
-        } else {
-          Logger.assertFail("Unexpected app delegate: \(String(describing: NSApp.delegate))")
-        }
+        self?.recreatePresentedPopover(onlyIfShown: false)
       }
       .setOn(AppPreferences.General.contentScale == scale)
     }
@@ -168,22 +200,24 @@ extension AppMainVC {
 
     let calendars = CalendarManager.default.allCalendars()
     let identifiers = Set(calendars.map { $0.calendarIdentifier })
+    let borderWidth = statusItem.button?.hairlineWidth ?? 0.5
 
     for calendar in calendars {
       let calendarID = calendar.calendarIdentifier
       let item = NSMenuItem(title: calendar.title)
       item.setOn(!AppPreferences.Calendar.hiddenCalendars.contains(calendarID))
 
-      item.addAction {
+      item.addAction { [weak self] in
         AppPreferences.Calendar.hiddenCalendars.toggle(calendarID)
-        (NSApp.delegate as? AppDelegate)?.reloadPresentedPopover()
+        CalendarManager.default.clearCaches()
+        self?.reloadPresentedPopover()
       }
 
       if let color = calendar.color {
         item.image = .with(
           cellColor: color,
           borderColor: color.darkerColor(),
-          borderWidth: view.hairlineWidth,
+          borderWidth: borderWidth,
           size: CGSize(width: 12, height: 12),
           cornerRadius: 3
         )
@@ -195,14 +229,16 @@ extension AppMainVC {
 
     menu.addSeparator()
 
-    menu.addItem(withTitle: Localized.UI.menuTitleSelectAll) {
+    menu.addItem(withTitle: Localized.UI.menuTitleSelectAll) { [weak self] in
       AppPreferences.Calendar.hiddenCalendars.removeAll()
-      (NSApp.delegate as? AppDelegate)?.reloadPresentedPopover()
+      CalendarManager.default.clearCaches()
+      self?.reloadPresentedPopover()
     }.isEnabled = !AppPreferences.Calendar.hiddenCalendars.isEmpty
 
-    menu.addItem(withTitle: Localized.UI.menuTitleDeselectAll) {
+    menu.addItem(withTitle: Localized.UI.menuTitleDeselectAll) { [weak self] in
       AppPreferences.Calendar.hiddenCalendars = identifiers
-      (NSApp.delegate as? AppDelegate)?.reloadPresentedPopover()
+      CalendarManager.default.clearCaches()
+      self?.reloadPresentedPopover()
     }.isEnabled = AppPreferences.Calendar.hiddenCalendars != identifiers
 
     menu.addSeparator()
@@ -226,9 +262,9 @@ extension AppMainVC {
       (Localized.UI.menuTitleSymbolStyle, HolidayIconStyle.symbol),
       (Localized.UI.menuTitleTextBadgeStyle, HolidayIconStyle.textBadge),
     ].forEach { (title: String, style: HolidayIconStyle) in
-      let item = menu.addItem(withTitle: title) {
+      let item = menu.addItem(withTitle: title) { [weak self] in
         AppPreferences.Calendar.holidayIconStyle = style
-        (NSApp.delegate as? AppDelegate)?.reloadPresentedPopover()
+        self?.reloadPresentedPopover()
       }
       item.setOn(AppPreferences.Calendar.holidayIconStyle == style)
       item.image = HolidayIconFactory.menuPreviewIcon(style: style)
@@ -236,9 +272,9 @@ extension AppMainVC {
 
     menu.addSeparator()
 
-    menu.addItem(withTitle: Localized.UI.menuTitleDefaultHolidays) {
+    menu.addItem(withTitle: Localized.UI.menuTitleDefaultHolidays) { [weak self] in
       AppPreferences.Calendar.defaultHolidays.toggle()
-      (NSApp.delegate as? AppDelegate)?.reloadPresentedPopover()
+      self?.reloadPresentedPopover()
     }
     .setOn(AppPreferences.Calendar.defaultHolidays)
 
@@ -276,9 +312,9 @@ extension AppMainVC {
       (Localized.UI.menuTitlePastNone, PastEventsStyle.unchanged),
       (Localized.UI.menuTitlePastHidden, PastEventsStyle.hidden),
     ].forEach { (title: String, style: PastEventsStyle) in
-      menu.addItem(withTitle: title) {
+      menu.addItem(withTitle: title) { [weak self] in
         AppPreferences.Calendar.pastEventsStyle = style
-        (NSApp.delegate as? AppDelegate)?.reloadPresentedPopover()
+        self?.reloadPresentedPopover()
       }
       .setOn(AppPreferences.Calendar.pastEventsStyle == style)
     }
@@ -292,28 +328,11 @@ extension AppMainVC {
     let item = NSMenuItem(title: Localized.UI.menuTitleShowLunarDates)
     item.setOn(AppPreferences.Calendar.showLunarDates)
 
-    item.addAction {
+    item.addAction { [weak self] in
       AppPreferences.Calendar.showLunarDates.toggle()
-      (NSApp.delegate as? AppDelegate)?.recreatePresentedPopover()
+      self?.recreatePresentedPopover()
     }
 
-    return item
-  }
-
-  var menuItemPreferences: NSMenuItem {
-    let menu = NSMenu()
-
-    menu.addItem(menuItemPastEvents)
-    menu.addItem(menuItemMenuBarIcon)
-    menu.addItem(menuItemAppearance)
-    menu.addItem(menuItemCalendars)
-    menu.addItem(menuItemPublicHolidays)
-    menu.addItem(menuItemAccessibility)
-    menu.addSeparator()
-    menu.addItem(menuItemLaunchAtLogin)
-
-    let item = NSMenuItem(title: Localized.UI.menuTitlePreferences)
-    item.submenu = menu
     return item
   }
 
@@ -322,31 +341,13 @@ extension AppMainVC {
 
     menu.addItem(withTitle: Localized.UI.menuTitleReduceMotion) { [weak self] in
       AppPreferences.Accessibility.reduceMotion.toggle()
-
-      // Reopen popover to apply new animation settings
-      if self?.popover?.isShown == true {
-        self?.closePopover()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-          if let delegate = NSApp.delegate as? AppDelegate {
-            delegate.openPanel()
-          }
-        }
-      }
+      self?.recreatePresentedPopover()
     }
     .setOn(AppPreferences.Accessibility.reduceMotion)
 
     menu.addItem(withTitle: Localized.UI.menuTitleReduceTransparency) { [weak self] in
       AppPreferences.Accessibility.reduceTransparency.toggle()
-
-      // Reopen popover to apply new material effect
-      if self?.popover?.isShown == true {
-        self?.closePopover()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-          if let delegate = NSApp.delegate as? AppDelegate {
-            delegate.openPanel()
-          }
-        }
-      }
+      self?.recreatePresentedPopover()
     }
     .setOn(AppPreferences.Accessibility.reduceTransparency)
 
@@ -369,33 +370,10 @@ extension AppMainVC {
   var menuItemCheckForUpdates: NSMenuItem {
     let item = NSMenuItem(title: Localized.UI.menuTitleCheckForUpdates)
     item.addAction { [weak self] in
-      Task {
-        self?.closePopover()
-        await AppUpdater.checkForUpdates(explicitly: true)
-      }
+      self?.closePopover()
+      AppUpdater.checkForUpdates(explicitly: true)
     }
 
-    return item
-  }
-
-  var menuItemQuit: NSMenuItem {
-    let item = NSMenuItem(title: Localized.UI.menuTitleQuit, action: nil, keyEquivalent: "q")
-    item.keyEquivalentModifierMask = .command
-    item.addAction {
-      NSApp.terminate(nil)
-    }
-
-    return item
-  }
-
-  var menuItemAboutAndHelp: NSMenuItem {
-    let menu = NSMenu()
-
-    menu.addItem(menuItemAbout)
-    menu.addItem(menuItemCheckForUpdates)
-
-    let item = NSMenuItem(title: Localized.UI.menuTitleAboutAndHelp)
-    item.submenu = menu
     return item
   }
 
@@ -484,7 +462,7 @@ extension AppMainVC {
     let inputField = EditableTextField(frame: CGRect(x: 0, y: 0, width: 400, height: 22))
     inputField.cell?.usesSingleLineMode = true
     inputField.cell?.lineBreakMode = .byTruncatingTail
-    inputField.stringValue = "https://raw.githubusercontent.com/Tbxhs/PureBar/main/PureBarMac/Resources/Holidays/mainland-china.json"
+    inputField.stringValue = HolidayManager.defaultEndpoint
     inputField.placeholderString = Localized.UI.alertPlaceholderFetchUpdates
 
     let textView = NSTextView.markdownView(
@@ -524,9 +502,9 @@ extension AppMainVC {
         return
       }
 
-      Task {
+      Task { [weak self] in
         let success = await HolidayManager.default.fetchDefaultHolidays(from: urlString)
-        (NSApp.delegate as? AppDelegate)?.reloadPresentedPopover()
+        self?.reloadPresentedPopover()
 
         let feedback = NSAlert()
         feedback.messageText = success
@@ -538,13 +516,5 @@ extension AppMainVC {
     }
 
     showAlert()
-  }
-
-  func reloadCalendar() {
-    updateCalendar(targetDate: monthDate)
-  }
-
-  func closePopover() {
-    popover?.close()
   }
 }

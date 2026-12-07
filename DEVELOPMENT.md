@@ -206,7 +206,7 @@ xcodebuild -project PureBar.xcodeproj -scheme PureBarMac -configuration Debug bu
 
 说明：
 - 测试宿主 `TEST_HOST` 指向 `PureBar.app/Contents/MacOS/PureBar`，依赖 `PRODUCT_NAME = PureBar`
-- 如果 `xcode-select` 指向 CommandLineTools，需要用 `DEVELOPER_DIR=/Applications/Xcode.app xcodebuild ...` 或先 `sudo xcode-select -s /Applications/Xcode.app`
+- 如果 `xcode-select` 指向 CommandLineTools，需要用 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild ...` 或先 `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
 - PureBarKit 的独立测试（`swift test`）在命令行下会被 SwiftLint 插件阻拦，请用上面的 xcodebuild 方式
 
 ### 必需工具

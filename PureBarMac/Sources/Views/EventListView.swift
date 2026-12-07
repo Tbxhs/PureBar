@@ -45,20 +45,24 @@ final class EventListView: NSView {
    If events is empty, the entire view will be hidden.
    */
   func updateEvents(_ events: [EKCalendarItem]) {
-    // Clear existing event rows
-    stackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    let visibleEvents = AppPreferences.Calendar.pastEventsStyle.displayed(events).oldestToNewest
+    storedEvents = visibleEvents
 
-    guard !events.isEmpty else {
+    // Clear existing event rows
+    stackView.removeArrangedSubviews()
+
+    guard !visibleEvents.isEmpty else {
       isHidden = true
+      invalidateIntrinsicContentSize()
       Logger.log(.debug, "EventListView.updateEvents: no events, hiding view")
       return
     }
 
     isHidden = false
-    Logger.log(.debug, "EventListView.updateEvents: rendering \(events.count) events")
+    Logger.log(.debug, "EventListView.updateEvents: rendering \(visibleEvents.count) events")
 
     // Add event rows (no maximum limit, fully adaptive)
-    events.oldestToNewest.forEach { event in
+    visibleEvents.forEach { event in
       let eventRow = createEventRow(event: event)
       stackView.addArrangedSubview(eventRow)
       NSLayoutConstraint.activate([
@@ -66,6 +70,9 @@ final class EventListView: NSView {
         eventRow.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Constants.horizontalPadding),
       ])
     }
+
+    invalidateIntrinsicContentSize()
+    Logger.log(.debug, "EventListView.updateEvents: total=\(visibleEvents.count) height=\(self.intrinsicContentSize.height)")
   }
 }
 
@@ -180,38 +187,17 @@ private extension EventListView {
     let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(handleEventClick(_:)))
     containerView.addGestureRecognizer(clickGesture)
 
-    // Store event reference in container
-    containerView.identifier = NSUserInterfaceItemIdentifier(event.calendarItemIdentifier)
-
     return containerView
   }
 
   @objc func handleEventClick(_ gesture: NSClickGestureRecognizer) {
     guard let containerView = gesture.view,
-          let identifier = containerView.identifier,
-          let event = findEvent(byIdentifier: identifier.rawValue) else {
+          let index = stackView.arrangedSubviews.firstIndex(of: containerView),
+          storedEvents.indices.contains(index) else {
       return
     }
 
-    // Trigger the callback with the found event
-    onEventClick?(event)
-  }
-
-  // Helper to find event from stack view
-  func findEvent(byIdentifier identifier: String) -> EKCalendarItem? {
-    return storedEvents.first { $0.calendarItemIdentifier == identifier }
-  }
-}
-
-// MARK: - Update with stored events
-
-extension EventListView {
-  func updateEventsWithStorage(_ events: [EKCalendarItem]) {
-    let visibleEvents = AppPreferences.Calendar.pastEventsStyle.displayed(events)
-    storedEvents = visibleEvents
-    updateEvents(visibleEvents)
-    invalidateIntrinsicContentSize()
-    Logger.log(.debug, "EventListView.updateEventsWithStorage: total=\(visibleEvents.count) height=\(self.intrinsicContentSize.height)")
+    onEventClick?(storedEvents[index])
   }
 }
 

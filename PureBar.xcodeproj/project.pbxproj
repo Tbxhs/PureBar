@@ -9,9 +9,8 @@
 /* Begin PBXBuildFile section */
 		1A5448082EB0D11E0083B902 /* EventListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5448072EB0D11E0083B902 /* EventListView.swift */; };
 		1AE8727D2EC7E66C004E3466 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 1AE8727C2EC7E66C004E3466 /* Sparkle */; };
-		87007C1F2CE7157F006E98DE /* RuntimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87007C1E2CE7157F006E98DE /* RuntimeTests.swift */; };
 		871429192B3DAF4A003FA2CB /* AppLocalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 871429182B3DAF4A003FA2CB /* AppLocalizer.swift */; };
-		8714291C2B3DBFDF003FA2CB /* AppMainVC+Menu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8714291B2B3DBFDF003FA2CB /* AppMainVC+Menu.swift */; };
+		8714291C2B3DBFDF003FA2CB /* AppDelegate+Menu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8714291B2B3DBFDF003FA2CB /* AppDelegate+Menu.swift */; };
 		8732DDF32B3E896D004B72DE /* HolidayManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8732DDF22B3E896D004B72DE /* HolidayManagerTests.swift */; };
 		873424D02B35357B00C364BF /* DateGridCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873424CF2B35357B00C364BF /* DateGridCell.swift */; };
 		8739F9C92B5F611D00BD1F1B /* DateFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8739F9C82B5F611D00BD1F1B /* DateFormatterTests.swift */; };
@@ -27,7 +26,6 @@
 		874D77772BCF94900093662D /* Unchecked.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874D77762BCF94900093662D /* Unchecked.swift */; };
 		874E992D2B33D8C0002FC90A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874E992C2B33D8C0002FC90A /* AppDelegate.swift */; };
 		874E99312B33D8C1002FC90A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 874E99302B33D8C1002FC90A /* Assets.xcassets */; };
-		875A81282B39558000C031C3 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 875A81262B39558000C031C3 /* AppVersion.swift */; };
 		875A81292B39558000C031C3 /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 875A81272B39558000C031C3 /* AppUpdater.swift */; };
 		877353D92DFBC1BA00F502AB /* AppDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 877353D82DFBC1BA00F502AB /* AppDesign.swift */; };
 		8777B95A2B3426F7007915B2 /* AppKitControls in Frameworks */ = {isa = PBXBuildFile; productRef = 8777B9592B3426F7007915B2 /* AppKitControls */; };
@@ -37,7 +35,6 @@
 		8782F4772B33F904008B1912 /* AppMainVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8782F4762B33F904008B1912 /* AppMainVC.swift */; };
 		8782F4832B342413008B1912 /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8782F4822B342413008B1912 /* HeaderView.swift */; };
 		878B73AB2DEFE8EC00F0E331 /* DateRefreshTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 878B73AA2DEFE8EB00F0E331 /* DateRefreshTimer.swift */; };
-		879B2B8D2DFC3D9A009850B0 /* AppHacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879B2B8C2DFC3D9A009850B0 /* AppHacks.swift */; };
 		87A28A5D2B344D50006655F2 /* DateGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87A28A5C2B344D50006655F2 /* DateGridView.swift */; };
 		87D65EB12B41200100E41049 /* AppPreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D65EB02B41200100E41049 /* AppPreferencesTests.swift */; };
 		87D65EB62B412A4700E41049 /* AppDefinitionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D65EB52B412A4700E41049 /* AppDefinitionsTests.swift */; };
@@ -58,9 +55,8 @@
 
 /* Begin PBXFileReference section */
 		1A5448072EB0D11E0083B902 /* EventListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventListView.swift; sourceTree = "<group>"; };
-		87007C1E2CE7157F006E98DE /* RuntimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeTests.swift; sourceTree = "<group>"; };
 		871429182B3DAF4A003FA2CB /* AppLocalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocalizer.swift; sourceTree = "<group>"; };
-		8714291B2B3DBFDF003FA2CB /* AppMainVC+Menu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppMainVC+Menu.swift"; sourceTree = "<group>"; };
+		8714291B2B3DBFDF003FA2CB /* AppDelegate+Menu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+Menu.swift"; sourceTree = "<group>"; };
 		8732DDF02B3E896D004B72DE /* PureBarMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PureBarMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8732DDF22B3E896D004B72DE /* HolidayManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayManagerTests.swift; sourceTree = "<group>"; };
 		873424CF2B35357B00C364BF /* DateGridCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateGridCell.swift; sourceTree = "<group>"; };
@@ -81,7 +77,6 @@
 		874E99302B33D8C1002FC90A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		874E99352B33D8C1002FC90A /* Info.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Info.entitlements; sourceTree = "<group>"; };
 		874E993F2B33DC20002FC90A /* PureBarTools */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = PureBarTools; sourceTree = "<group>"; };
-		875A81262B39558000C031C3 /* AppVersion.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
 		875A81272B39558000C031C3 /* AppUpdater.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		877353D82DFBC1BA00F502AB /* AppDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesign.swift; sourceTree = "<group>"; };
 		8782F4652B33E740008B1912 /* Modules */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = Modules; sourceTree = "<group>"; };
@@ -90,7 +85,6 @@
 		8782F4762B33F904008B1912 /* AppMainVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMainVC.swift; sourceTree = "<group>"; };
 		8782F4822B342413008B1912 /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
 		878B73AA2DEFE8EB00F0E331 /* DateRefreshTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRefreshTimer.swift; sourceTree = "<group>"; };
-		879B2B8C2DFC3D9A009850B0 /* AppHacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppHacks.swift; sourceTree = "<group>"; };
 		87A28A5C2B344D50006655F2 /* DateGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateGridView.swift; sourceTree = "<group>"; };
 		87D65EB02B41200100E41049 /* AppPreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferencesTests.swift; sourceTree = "<group>"; };
 		87D65EB52B412A4700E41049 /* AppDefinitionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDefinitionsTests.swift; sourceTree = "<group>"; };
@@ -138,7 +132,6 @@
 		8732DDF12B3E896D004B72DE /* PureBarMacTests */ = {
 			isa = PBXGroup;
 			children = (
-				87007C1E2CE7157F006E98DE /* RuntimeTests.swift */,
 				8739F9C82B5F611D00BD1F1B /* DateFormatterTests.swift */,
 				87D65EB52B412A4700E41049 /* AppDefinitionsTests.swift */,
 				87D65EB02B41200100E41049 /* AppPreferencesTests.swift */,
@@ -229,7 +222,6 @@
 		875A81252B39558000C031C3 /* Updater */ = {
 			isa = PBXGroup;
 			children = (
-				875A81262B39558000C031C3 /* AppVersion.swift */,
 				875A81272B39558000C031C3 /* AppUpdater.swift */,
 			);
 			path = Updater;
@@ -246,9 +238,8 @@
 			isa = PBXGroup;
 			children = (
 				874E992C2B33D8C0002FC90A /* AppDelegate.swift */,
-				879B2B8C2DFC3D9A009850B0 /* AppHacks.swift */,
+				8714291B2B3DBFDF003FA2CB /* AppDelegate+Menu.swift */,
 				8782F4762B33F904008B1912 /* AppMainVC.swift */,
-				8714291B2B3DBFDF003FA2CB /* AppMainVC+Menu.swift */,
 			);
 			path = Main;
 			sourceTree = "<group>";
@@ -383,7 +374,6 @@
 			files = (
 				8739F9C92B5F611D00BD1F1B /* DateFormatterTests.swift in Sources */,
 				87D65EB12B41200100E41049 /* AppPreferencesTests.swift in Sources */,
-				87007C1F2CE7157F006E98DE /* RuntimeTests.swift in Sources */,
 				8732DDF32B3E896D004B72DE /* HolidayManagerTests.swift in Sources */,
 				87D65EB62B412A4700E41049 /* AppDefinitionsTests.swift in Sources */,
 			);
@@ -401,9 +391,7 @@
 				871429192B3DAF4A003FA2CB /* AppLocalizer.swift in Sources */,
 				875A81292B39558000C031C3 /* AppUpdater.swift in Sources */,
 				1A5448082EB0D11E0083B902 /* EventListView.swift in Sources */,
-				875A81282B39558000C031C3 /* AppVersion.swift in Sources */,
 				8782F46F2B33F627008B1912 /* AppDefinitions.swift in Sources */,
-				879B2B8D2DFC3D9A009850B0 /* AppHacks.swift in Sources */,
 				877353D92DFBC1BA00F502AB /* AppDesign.swift in Sources */,
 				8740E31B2B39210F004A06C2 /* AppPreferences.swift in Sources */,
 				874D77772BCF94900093662D /* Unchecked.swift in Sources */,
@@ -414,7 +402,7 @@
 				873AD8F62B4C3DAB001C90B1 /* AppIconFactory.swift in Sources */,
 				E8AF01BD2AE9042E003FA2CB /* HolidayIconFactory.swift in Sources */,
 				8740E30F2B37FB36004A06C2 /* CalendarManager.swift in Sources */,
-				8714291C2B3DBFDF003FA2CB /* AppMainVC+Menu.swift in Sources */,
+				8714291C2B3DBFDF003FA2CB /* AppDelegate+Menu.swift in Sources */,
 				8740E30B2B37F969004A06C2 /* EventView.swift in Sources */,
 				87FB0ECB2CEDBBE700667C4C /* ScalableView.swift in Sources */,
 			);
@@ -446,7 +434,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = "app.cyan.lunarbar-tests";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.purebar.com.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -465,7 +453,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = "app.cyan.lunarbar-tests";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.purebar.com.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;

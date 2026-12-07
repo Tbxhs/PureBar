@@ -6,7 +6,6 @@ import PackageDescription
 let package = Package(
   name: "PureBarTools",
   platforms: [
-    .iOS(.v17),
     .macOS(.v14),
   ],
   products: [

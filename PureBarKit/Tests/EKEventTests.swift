@@ -23,6 +23,13 @@ final class EKEventTests: XCTestCase {
       event.endDate = event.startDate.addingTimeInterval(60 * 60)
       return event.overlaps(startOfDay: .now, endOfDay: .now.addingTimeInterval(10))
     }())
+
+    XCTAssertFalse({
+      let event = EKEvent(eventStore: EKEventStore())
+      event.startDate = Date.now.addingTimeInterval(60 * 60)
+      event.endDate = Date.now
+      return event.overlaps(startOfDay: .now, endOfDay: .now.addingTimeInterval(10))
+    }())
   }
 
   func testIsPendingItemWithoutAttendees() {

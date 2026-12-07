@@ -8,37 +8,38 @@
 import AppKit
 import PureBarKit
 #if canImport(Sparkle)
-import Sparkle
+@preconcurrency import Sparkle
 #endif
 
+@MainActor
 enum AppUpdater {
 #if canImport(Sparkle)
   private static var sparkleController: SPUStandardUpdaterController?
 
-  static func configureSparkleController(_ controller: SPUStandardUpdaterController) {
-    sparkleController = controller
+  static func configureSparkle() {
+    sparkleController = SPUStandardUpdaterController(
+      startingUpdater: true,
+      updaterDelegate: nil,
+      userDriverDelegate: nil
+    )
   }
 #endif
 
-  static func checkForUpdates(explicitly: Bool) async {
+  static func checkForUpdates(explicitly: Bool) {
 #if canImport(Sparkle)
     if let controller = sparkleController {
-      await MainActor.run {
-        if explicitly {
-          NSApp.activate(ignoringOtherApps: true)
-          controller.checkForUpdates(nil)
-        } else {
-          controller.updater.checkForUpdatesInBackground()
-        }
+      if explicitly {
+        NSApp.activate(ignoringOtherApps: true)
+        controller.checkForUpdates(nil)
+      } else {
+        controller.updater.checkForUpdatesInBackground()
       }
       return
     }
 #endif
 
     if explicitly {
-      await MainActor.run {
-        presentUnavailable()
-      }
+      presentUnavailable()
     }
   }
 }

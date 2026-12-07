@@ -18,12 +18,18 @@ import PureBarKit
 final class DateGridCell: NSCollectionViewItem {
   static let reuseIdentifier = NSUserInterfaceItemIdentifier("DateGridCell")
 
+  private enum LunarLayout {
+    case lunar
+    case solarOnly
+  }
+
   private(set) var cellDate: Date?
+  var renderGeneration: UInt64 = 0
   private var displayedMonthDate: Date?
   private var cellEvents = [EKCalendarItem]()
-  private var mainInfo = ""
   private var isDateSelected = false
   private var isHovered = false
+  private var appliedLunarLayout: LunarLayout?
 
   // Callback when the cell is clicked to select the date
   var onDateSelected: ((Date, [EKCalendarItem]) -> Void)?
@@ -32,7 +38,7 @@ final class DateGridCell: NSCollectionViewItem {
     let button = CustomButton()
     button.setAccessibilityElement(true)
     button.setAccessibilityRole(.button)
-    button.setAccessibilityHelp(Localized.UI.accessibilityClickToRevealDate)
+    button.setAccessibilityHelp(Localized.UI.accessibilitySelectDate)
 
     return button
   }()
@@ -194,8 +200,7 @@ extension DateGridCell {
   func updateViews(
     cellDate: Date,
     cellEvents: [EKCalendarItem],
-    monthDate: Date?,
-    lunarInfo: LunarInfo?
+    monthDate: Date?
   ) {
     self.cellDate = cellDate
     self.displayedMonthDate = monthDate
@@ -221,6 +226,7 @@ extension DateGridCell {
     }
 
     if showLunar {
+      let lunarInfo = solarComponents.year.flatMap { LunarCalendar.default.info(of: $0) }
       updateLunarLabel(cellDate: cellDate, solarMonthDay: solarMonthDay, lunarInfo: lunarInfo)
     } else {
       lunarLabel.stringValue = ""
@@ -253,7 +259,7 @@ extension DateGridCell {
 
     updateOpacity(monthDate: monthDate)
 
-    self.mainInfo = {
+    let mainInfo: String = {
       var components: [String] = []
       // E.g. [Holiday]
       if let holidayLabel = AppLocalizer.holidayLabel(of: holidayType) {
@@ -266,7 +272,7 @@ extension DateGridCell {
         components.append(lunarDate.removingLeadingDigits)
       }
 
-      // Date ruler, e.g., "(10 days ago)" when hovering over a cell
+      // Date ruler, e.g., "(10 days ago)"
       if let daysBetween = Calendar.solar.daysBetween(from: currentDate, to: cellDate) {
         if daysBetween == 0 {
           components.append(Localized.Calendar.todayLabel)
@@ -299,7 +305,7 @@ extension DateGridCell {
     ].compactMap { $0 }.joined(separator: " "))
   }
 
-  func reloadDisplay(monthDate: Date?, lunarInfo: LunarInfo?) {
+  func reloadDisplay(monthDate: Date?) {
     guard let cellDate else {
       return
     }
@@ -307,8 +313,7 @@ extension DateGridCell {
     updateViews(
       cellDate: cellDate,
       cellEvents: cellEvents,
-      monthDate: monthDate,
-      lunarInfo: lunarInfo
+      monthDate: monthDate
     )
   }
 
@@ -358,11 +363,9 @@ extension DateGridCell {
     holidayView.alphaValue = eventView.alphaValue
   }
 
-  @discardableResult
-  func cancelHighlight() -> Bool {
+  func cancelHighlight() {
     isHovered = false
     updateHover(animated: false)
-    return false
   }
 
   func setSelected(_ selected: Bool) {
@@ -563,6 +566,12 @@ private extension DateGridCell {
   }
 
   func applyLunarLayout(showLunar: Bool) {
+    let targetLayout: LunarLayout = showLunar ? .lunar : .solarOnly
+    guard appliedLunarLayout != targetLayout else {
+      return
+    }
+
+    appliedLunarLayout = targetLayout
     lunarLabel.isHidden = !showLunar
     indicatorSize = showLunar ? Constants.stateIndicatorSize : Constants.solarOnlyIndicatorSize
 
@@ -670,11 +679,13 @@ private extension DateGridCell {
         context.timingFunction = CAMediaTimingFunction(name: .easeOut)
         selectionContainerView.animator().alphaValue = 0
       } completionHandler: { [weak self] in
-        guard let self, !self.isDateSelected else {
-          return
-        }
+        Task { @MainActor [weak self] in
+          guard let self, !self.isDateSelected else {
+            return
+          }
 
-        self.selectionContainerView.isHidden = true
+          self.selectionContainerView.isHidden = true
+        }
       }
     }
   }

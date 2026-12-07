@@ -23,6 +23,7 @@ public final class ImageButton: CustomButton {
   }()
 
   private let iconView: NSImageView
+  private let accessibleName: String
 
   // The color should be lazily calculated
   private let highlightColorProvider: () -> NSColor
@@ -37,9 +38,10 @@ public final class ImageButton: CustomButton {
   ) {
     let iconSize = Constants.iconSize + sizeDelta
     let iconImage = NSImage.with(symbolName: symbolName, pointSize: iconSize, weight: .semibold)
-    iconImage.setTintColor(tintColor)
 
     self.iconView = NSImageView(image: iconImage)
+    self.iconView.contentTintColor = tintColor
+    self.accessibleName = accessibilityLabel
     self.highlightColorProvider = highlightColorProvider
     super.init()
 
@@ -55,6 +57,10 @@ public final class ImageButton: CustomButton {
     addSubview(iconView)
 
     NSLayoutConstraint.activate([
+      highlightView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Constants.highlightViewInset),
+      highlightView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Constants.highlightViewInset),
+      highlightView.topAnchor.constraint(equalTo: topAnchor, constant: Constants.highlightViewInset),
+      highlightView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Constants.highlightViewInset),
       iconView.leadingAnchor.constraint(equalTo: leadingAnchor),
       iconView.trailingAnchor.constraint(equalTo: trailingAnchor),
       iconView.topAnchor.constraint(equalTo: topAnchor),
@@ -71,12 +77,7 @@ public final class ImageButton: CustomButton {
 
   override public func layout() {
     super.layout()
-
     highlightView.layerBackgroundColor = highlightColorProvider()
-    highlightView.frame = bounds.insetBy(
-      dx: Constants.highlightViewInset,
-      dy: Constants.highlightViewInset
-    )
   }
 
   public func updateIcon(image: NSImage) {
@@ -84,7 +85,7 @@ public final class ImageButton: CustomButton {
   }
 
   override public func accessibilityLabel() -> String? {
-    toolTip
+    accessibleName
   }
 }
 

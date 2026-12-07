@@ -14,12 +14,13 @@ import PureBarKit
  */
 final class DateGridView: NSView {
   private var monthDate: Date?
-  private var lunarInfo: LunarInfo?
   private var dataSource: NSCollectionViewDiffableDataSource<Section, Model>?
   private var selectedDate: Date?
+  private var renderGeneration: UInt64 = 0
+  private nonisolated(unsafe) var loadEventsTask: Task<Void, Never>?
 
-  // Callback when a date is selected
-  var onDateSelected: ((Date, [EKCalendarItem]) -> Void)?
+  // Callback when a date is selected (date, events, animated)
+  var onDateSelected: ((Date, [EKCalendarItem], Bool) -> Void)?
 
   private let collectionView: NSCollectionView = {
     let view = NSCollectionView()
@@ -32,17 +33,21 @@ final class DateGridView: NSView {
     return view
   }()
 
+  deinit {
+    loadEventsTask?.cancel()
+  }
+
   init() {
     super.init(frame: .zero)
 
     dataSource = NSCollectionViewDiffableDataSource<Section, Model>(collectionView: collectionView) { [weak self] (collectionView: NSCollectionView, indexPath: IndexPath, object: Model) -> NSCollectionViewItem? in
       let cell = collectionView.makeItem(withIdentifier: DateGridCell.reuseIdentifier, for: indexPath)
       if let cell = cell as? DateGridCell {
+        cell.renderGeneration = self?.renderGeneration ?? 0
         cell.updateViews(
           cellDate: object.date,
           cellEvents: object.events,
-          monthDate: self?.monthDate,
-          lunarInfo: self?.lunarInfo
+          monthDate: self?.monthDate
         )
 
         // Set selection callback
@@ -80,26 +85,8 @@ final class DateGridView: NSView {
     collectionView.frame = bounds
   }
 
-  @discardableResult
-  func cancelHighlight() -> Bool {
-    var cancelled = false
-    visibleCells.forEach {
-      cancelled = cancelled || $0.cancelHighlight()
-    }
-
-    return cancelled
-  }
-
-  func selectDate(_ date: Date?) {
-    selectedDate = date
-    // Update all visible cells
-    visibleCells.forEach { cell in
-      if let cellDate = cell.cellDate, let selectedDate {
-        cell.setSelected(Calendar.solar.isDate(cellDate, inSameDayAs: selectedDate))
-      } else {
-        cell.setSelected(false)
-      }
-    }
+  func cancelHighlight() {
+    visibleCells.forEach { $0.cancelHighlight() }
   }
 
   func clearSelection() {
@@ -126,7 +113,7 @@ final class DateGridView: NSView {
     }
 
     // Notify parent view
-    onDateSelected?(date, events)
+    onDateSelected?(date, events, true)
   }
 }
 
@@ -145,7 +132,11 @@ extension DateGridView: NSCollectionViewDelegate {
 // MARK: - Updating
 
 extension DateGridView {
-  func updateCalendar(date monthDate: Date, lunarInfo: LunarInfo?) {
+  func updateCalendar(
+    date monthDate: Date,
+    selectedDate: Date? = nil,
+    animatedSelection: Bool = true
+  ) {
     guard let allDates = Calendar.solar.allDatesFillingMonth(from: monthDate) else {
       return Logger.assertFail("Failed to generate the calendar")
     }
@@ -154,16 +145,36 @@ extension DateGridView {
       return Logger.assertFail("Missing any dates from: \(monthDate)")
     }
 
+    loadEventsTask?.cancel()
     self.monthDate = monthDate
-    self.lunarInfo = lunarInfo
-    self.reloadData(
-      allDates: allDates,
-      events: CalendarManager.default.caches(from: startDate, to: endDate)
-    )
+    self.selectedDate = selectedDate
 
-    Task {
-      let items = CalendarManager.default.items(from: startDate, to: endDate)
-      reloadData(allDates: allDates, events: items, diffable: false)
+    let cachedEvents = CalendarManager.default.caches(from: startDate, to: endDate)
+    reloadData(allDates: allDates, events: cachedEvents)
+    syncSelectionState()
+
+    if let selectedDate {
+      notifySelectedDateEvents(selectedDate, animated: animatedSelection)
+    }
+
+    loadEventsTask = Task { [weak self] in
+      let items = await CalendarManager.default.fetchItems(from: startDate, to: endDate)
+      guard !Task.isCancelled, let self, self.monthDate == monthDate else {
+        return
+      }
+
+      if cachedEvents == nil || !Self.areSameEvents(cachedEvents, items) {
+        self.reloadData(
+          allDates: allDates,
+          events: items,
+          diffable: false,
+          reconfigures: cachedEvents != nil
+        )
+
+        if let currentSelection = self.selectedDate {
+          self.notifySelectedDateEvents(currentSelection, animated: true)
+        }
+      }
 
       // Preload adjacent months to match 6-row view without over-fetching
       let preloadDates = [
@@ -172,7 +183,11 @@ extension DateGridView {
       ].compactMap { $0 }
 
       for preloadDate in preloadDates {
-        CalendarManager.default.preload(date: preloadDate)
+        guard !Task.isCancelled else {
+          return
+        }
+
+        await CalendarManager.default.preload(date: preloadDate)
       }
     }
   }
@@ -189,18 +204,33 @@ extension DateGridView {
       return Logger.assertFail("Missing any dates from: \(monthDate)")
     }
 
-    reloadData(
-      allDates: allDates,
-      events: CalendarManager.default.items(from: startDate, to: endDate),
-      diffable: false,
-      reconfigures: true
-    )
+    let cachedEvents = CalendarManager.default.caches(from: startDate, to: endDate)
+    if let cachedEvents {
+      reloadData(allDates: allDates, events: cachedEvents, diffable: false, reconfigures: true)
+      if let currentSelection = selectedDate {
+        notifySelectedDateEvents(currentSelection, animated: true)
+      }
+    }
 
-    // Keep the event list of the selected date in sync with the refetched events
-    if let selectedDate, let model = dataSource?.snapshot().itemIdentifiers.first(where: {
-      Calendar.solar.isDate($0.date, inSameDayAs: selectedDate)
-    }) {
-      onDateSelected?(selectedDate, model.events)
+    loadEventsTask?.cancel()
+    loadEventsTask = Task { [weak self] in
+      let items = await CalendarManager.default.fetchItems(from: startDate, to: endDate)
+      guard !Task.isCancelled, let self, self.monthDate == monthDate else {
+        return
+      }
+
+      if cachedEvents == nil || !Self.areSameEvents(cachedEvents, items) {
+        self.reloadData(
+          allDates: allDates,
+          events: items,
+          diffable: false,
+          reconfigures: true
+        )
+
+        if let currentSelection = self.selectedDate {
+          self.notifySelectedDateEvents(currentSelection, animated: true)
+        }
+      }
     }
   }
 }
@@ -282,15 +312,54 @@ private extension DateGridView {
       snapshot.reloadItems(snapshot.itemIdentifiers)
     }
 
+    renderGeneration &+= 1
+    let currentGeneration = renderGeneration
+
     // Disable the animation when cache is not hit, to avoid subsequent updates being ignored
     let animated = diffable && events != nil && !AppPreferences.Accessibility.reduceMotion
     dataSource?.apply(snapshot, animatingDifferences: animated)
 
     // Cells kept by an animated diff are not configured again by the cell provider,
-    // force update of properties that are not part of the diffable model: the displayed month,
-    // lunar info and preference-driven display such as lunar dates.
+    // force update only on those cells for properties outside the diffable model
+    // (displayed month, lunar display preference, holiday style).
     visibleCells.forEach {
-      $0.reloadDisplay(monthDate: monthDate, lunarInfo: lunarInfo)
+      if $0.renderGeneration != currentGeneration {
+        $0.renderGeneration = currentGeneration
+        $0.reloadDisplay(monthDate: monthDate)
+      }
+    }
+  }
+
+  func syncSelectionState() {
+    visibleCells.forEach { cell in
+      if let cellDate = cell.cellDate, let selectedDate {
+        cell.setSelected(Calendar.solar.isDate(cellDate, inSameDayAs: selectedDate))
+      } else {
+        cell.setSelected(false)
+      }
+    }
+  }
+
+  func notifySelectedDateEvents(_ date: Date, animated: Bool) {
+    let events = dataSource?.snapshot().itemIdentifiers.first {
+      Calendar.solar.isDate($0.date, inSameDayAs: date)
+    }?.events ?? []
+    onDateSelected?(date, events, animated)
+  }
+
+  static func areSameEvents(_ lhs: [EKCalendarItem]?, _ rhs: [EKCalendarItem]) -> Bool {
+    guard let lhs, lhs.count == rhs.count else {
+      return false
+    }
+
+    return zip(lhs, rhs).allSatisfy { left, right in
+      left.calendarItemIdentifier == right.calendarItemIdentifier
+        && left.title == right.title
+        && left.startOfItem == right.startOfItem
+        && left.endOfItem == right.endOfItem
+        && left.isAllDayItem == right.isAllDayItem
+        && left.isPendingItem == right.isPendingItem
+        && left.calendar?.calendarIdentifier == right.calendar?.calendarIdentifier
     }
   }
 }

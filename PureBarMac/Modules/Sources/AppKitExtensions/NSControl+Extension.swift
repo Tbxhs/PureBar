@@ -20,7 +20,7 @@ public extension ClosureActionable {
     let target = Handler(action)
     objc_setAssociatedObject(
       self,
-      UUID().uuidString,
+      &AssociatedKeys.actionHandler,
       target,
       objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN
     )
@@ -32,9 +32,12 @@ public extension ClosureActionable {
 
 extension NSButton: ClosureActionable {}
 extension NSMenuItem: ClosureActionable {}
-extension NSDatePicker: ClosureActionable {}
 
 // MARK: - Private
+
+private enum AssociatedKeys {
+  @MainActor static var actionHandler: UInt8 = 0
+}
 
 private class Handler: NSObject {
   private let action: () -> Void

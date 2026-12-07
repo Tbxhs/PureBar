@@ -15,6 +15,7 @@ import Foundation
 
  Assign a `dateFormat` string to start the timer. Set `dateFormat` to `nil` to stop it.
  */
+@MainActor
 final class DateRefreshTimer {
   var dateFormat: String? {
     didSet {
@@ -24,15 +25,15 @@ final class DateRefreshTimer {
   }
 
   deinit {
-    stopTicking()
+    timer?.invalidate()
   }
 
-  init(onTick: @escaping (() -> Void)) {
+  init(onTick: @escaping @MainActor () -> Void) {
     self.onTick = onTick
   }
 
-  private var timer: Timer?
-  private var onTick: (() -> Void)
+  private nonisolated(unsafe) var timer: Timer?
+  private let onTick: @MainActor () -> Void
 }
 
 // MARK: - Private
@@ -51,29 +52,24 @@ private extension DateRefreshTimer {
       return
     }
 
-    timer = Timer(
-      fireAt: fireDate,
+    let timer = Timer(
+      fire: fireDate,
       interval: granularity.tickInterval,
-      target: self,
-      selector: #selector(handleTick),
-      userInfo: nil,
       repeats: true
-    )
-
-    if let timer = timer {
-      RunLoop.main.add(timer, forMode: .common)
+    ) { [weak self] _ in
+      Task { @MainActor [weak self] in
+        self?.onTick()
+      }
     }
 
+    self.timer = timer
+    RunLoop.main.add(timer, forMode: .common)
     onTick()
   }
 
   func stopTicking() {
     timer?.invalidate()
     timer = nil
-  }
-
-  @objc func handleTick() {
-    onTick()
   }
 }
 
@@ -91,17 +87,10 @@ private enum Granularity: CaseIterable {
     let text = formatter.string(from: now)
 
     // Find out the first granularity that produces different formatted dates
-    let granularity = Self.allCases.first {
+    return Self.allCases.first {
       let later = now.addingTimeInterval($0.tickInterval)
       return formatter.string(from: later) != text
     }
-
-    if dateFormat.contains(/\{\{(.*?)\}\}/) {
-      // Update at least hourly for dynamic expressions like {{expr}}
-      return granularity ?? .hour
-    }
-
-    return granularity
   }
 
   var tickInterval: TimeInterval {

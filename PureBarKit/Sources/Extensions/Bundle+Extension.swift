@@ -10,8 +10,4 @@ public extension Bundle {
   var bundleName: String? {
     infoDictionary?[kCFBundleNameKey as String] as? String
   }
-
-  var shortVersionString: String? {
-    infoDictionary?["CFBundleShortVersionString"] as? String
-  }
 }

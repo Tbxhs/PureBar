@@ -43,6 +43,7 @@ final class CalendarManager {
     }
 
     eventStore = EKEventStore()
+    clearCaches()
   }
 
   /**
@@ -63,13 +64,45 @@ final class CalendarManager {
     return eventStore.calendars(for: .event)
   }
 
-  func items(from startDate: Date, to endDate: Date) -> [EKCalendarItem] {
-    let items = events(from: startDate, to: endDate)
-    if !items.isEmpty {
-      let range = DateRange(start: startDate, end: endDate)
-      updateCache(range: range, items: items)
+  func fetchItems(from startDate: Date, to endDate: Date) async -> [EKCalendarItem] {
+    guard hasReadAccess else {
+      return []
     }
 
+    let hidden = AppPreferences.Calendar.hiddenCalendars
+    let calendars = allCalendars().filter { !hidden.contains($0.calendarIdentifier) }
+    guard !calendars.isEmpty else {
+      let range = DateRange(start: startDate, end: endDate)
+      updateCache(range: range, items: [])
+      return []
+    }
+
+    let store = eventStore
+    let startOfDayDate = Calendar.solar.startOfDay(for: startDate)
+    let endOfDayDate = Calendar.solar.endOfDay(for: endDate)
+
+    let items = await Task.detached(priority: .userInitiated) {
+    #if DEBUG
+      let perfStartTime = Date.timeIntervalSinceReferenceDate
+    #endif
+
+      let events = store.events(from: startOfDayDate, to: endOfDayDate, calendars: calendars)
+
+    #if DEBUG
+      let perfEndTime = Date.timeIntervalSinceReferenceDate
+      Logger.log(.info, "Time used querying \(events.count) events: \(perfEndTime - perfStartTime)")
+    #endif
+
+      return events
+    }.value
+
+    // Discard stale results if the event store or hidden calendars changed while fetching
+    guard store === eventStore, hidden == AppPreferences.Calendar.hiddenCalendars else {
+      return items
+    }
+
+    let range = DateRange(start: startDate, end: endDate)
+    updateCache(range: range, items: items)
     return items
   }
 
@@ -129,7 +162,7 @@ extension CalendarManager {
     return items
   }
 
-  func preload(date: Date) {
+  func preload(date: Date) async {
     guard let monthDates = Calendar.solar.allDatesFillingMonth(from: date) else {
       return Logger.log(.error, "Missing monthDates to continue preloading")
     }
@@ -138,7 +171,11 @@ extension CalendarManager {
       return Logger.log(.error, "Missing startDate or endDate to continue preloading")
     }
 
-    _ = items(from: startDate, to: endDate)
+    guard caches(from: startDate, to: endDate) == nil else {
+      return
+    }
+
+    _ = await fetchItems(from: startDate, to: endDate)
   }
 }
 
@@ -168,36 +205,5 @@ private extension CalendarManager {
 
   var hasReadAccess: Bool {
     authorizationStatus == .fullAccess
-  }
-
-  func events(from startDate: Date, to endDate: Date) -> [EKCalendarItem] {
-    guard hasReadAccess else {
-      return []
-    }
-
-    let hidden = AppPreferences.Calendar.hiddenCalendars
-    let calendars = allCalendars().filter { !hidden.contains($0.calendarIdentifier) }
-
-    // EventKit searches all calendars when calendars is empty
-    guard !calendars.isEmpty else {
-      return []
-    }
-
-  #if DEBUG
-    let perfStartTime = Date.timeIntervalSinceReferenceDate
-  #endif
-
-    // Get the earliest of the start and the latest of the end
-    let startOfDayDate = Calendar.solar.startOfDay(for: startDate)
-    let endOfDayDate = Calendar.solar.endOfDay(for: endDate)
-
-    let events = eventStore.events(from: startOfDayDate, to: endOfDayDate, calendars: calendars)
-
-  #if DEBUG
-    let perfEndTime = Date.timeIntervalSinceReferenceDate
-    Logger.log(.info, "Time used querying \(events.count) events: \(perfEndTime - perfStartTime)")
-  #endif
-
-    return events
   }
 }

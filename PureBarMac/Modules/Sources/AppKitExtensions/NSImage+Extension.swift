@@ -16,10 +16,14 @@ public extension NSImage {
     symbolName: String,
     pointSize: Double,
     weight: NSFont.Weight = .regular,
+    paletteColor: NSColor? = nil,
     accessibilityLabel: String? = nil
   ) -> NSImage {
     let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: accessibilityLabel)
-    let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: weight)
+    var config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: weight)
+    if let paletteColor {
+      config = config.applying(NSImage.SymbolConfiguration(paletteColors: [paletteColor]))
+    }
 
     guard let image = image?.withSymbolConfiguration(config) else {
       assertionFailure("Failed to create image with symbol \"\(symbolName)\"")
@@ -87,13 +91,5 @@ public extension NSImage {
     }
 
     return isTemplate ? image.asTemplate : image
-  }
-
-  func setTintColor(_ tintColor: NSColor?) {
-    guard let tintColor, responds(to: sel_getUid("_setTintColor:")) else {
-      return assertionFailure("Missing _setTintColor(_:) to change the tint color")
-    }
-
-    perform(sel_getUid("_setTintColor:"), with: tintColor)
   }
 }

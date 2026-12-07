@@ -1,6 +1,6 @@
 # PureBar
 
-macOS 菜单栏日历 App：农历、公共假日、系统日历集成，纯 AppKit 实现（零 SwiftUI），MIT 开源于 github.com/tbxhs/PureBar。当前 v2.7.2 / build 27，版本号在 `Build.xcconfig`。
+macOS 菜单栏日历 App：农历、公共假日、系统日历集成，纯 AppKit 实现（零 SwiftUI），MIT 开源于 github.com/tbxhs/PureBar。版本号在 `Build.xcconfig`。
 
 项目原名 LunarBar，改名 PureBar 后仍有历史残留属正常：`project.pbxproj` 里 PBXProject 注释、`PureBarKit/Sources/LunarCalendar` 目录名、`PureBarKit/.swiftpm` 下 `LunarBar*Tests.xcscheme` 死 scheme 文件，均不用清理。
 
@@ -15,7 +15,7 @@ macOS 菜单栏日历 App：农历、公共假日、系统日历集成，纯 App
 - 无 XcodeGen，`PureBar.xcodeproj` 是手写工程，直接 `open` 后选 scheme `PureBarMac`（Xcode 16+）
 - 测试用 `xcodebuild -project PureBar.xcodeproj -scheme PureBarMac test`；`TEST_HOST` 指向 App 本体可执行文件。注意该 scheme 只跑 PureBarMacTests，**不含** PureBarKit 的测试
 - PureBarKit 测试：`swift test` 会被 SwiftLint 插件的沙盒挡住（报 `error: fatalError`），项目根下的 PureBarKit scheme 又没配 test action；可用的跑法是 `cd PureBarKit && xcodebuild -scheme PureBarKit -destination 'platform=macOS' test`（用包目录自动生成的 scheme）
-- `xcode-select` 指向 CommandLineTools 时 xcodebuild 会失败，需显式指到完整 Xcode（本机为 Xcode-beta）
+- 本机 `xcode-select` 已指向正式版 Xcode；若以后切换到 CommandLineTools，需在命令前加 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`
 - 改版本号只改 `Build.xcconfig` 的 `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`，`CHANGELOG.md` 要同步；条目必须用 `## [X.Y.Z]` 格式，`release.sh` 靠这个格式的 awk 匹配抽取 Release Notes
 
 ## 发布流程（`release.sh`，本地专用）
@@ -28,7 +28,6 @@ clean → `xcodebuild` Release 构建 → 对 .app 做 **ad-hoc codesign**（脚
 - `.github/assets/` 下的截图/图标是直接二进制提交进仓库的，不是 Release 产物
 
 ## 已知坑
-- 2026-08-18 实测线上 v2.7.2 release DMG：`Signature=adhoc`、`TeamIdentifier=not set`、`spctl -a -t install` 为 `rejected`、未 staple——即只有 ad-hoc 签名、**没有公证**，与 README「经过代码签名和公证认证」的表述不符，仓库内也无 notarytool/staple 相关代码（是否在仓库外手动公证过待 James 确认；若否，普通用户双击 DMG 会被 Gatekeeper 拦）
-- README「兼容旧版 macOS」指向的 `macos-13`/`macos-14` release tag 在 remote 已查不到（现存 tag 仅 `v2.0.0`–`v2.7.2`），链接可能失效
+- 发布产物目前使用 ad-hoc 签名、**未经过 Apple 公证**，非沙盒模式（以兼容 Sparkle 自动更新；普通用户首次打开需在系统设置中放行 Gatekeeper）
 - 无 CI（`.github/` 里只有图片素材），发布完全靠本地手动跑 `release.sh`
 - Sparkle EdDSA 私钥只在生成它的那台 Mac 的 Keychain 里（服务 `https://sparkle-project.org`，账户 `ed25519`），换机器要迁移或重新生成；重新生成必须同步改 `Info.plist` 的 `SUPublicEDKey` 并给所有存量用户重新发版

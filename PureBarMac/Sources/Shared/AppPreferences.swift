@@ -17,15 +17,6 @@ enum AppPreferences {
     @Storage(key: "general.initial-launch", defaultValue: true)
     static var initialLaunch: Bool
 
-    @Storage(key: "general.classic-interface", defaultValue: false)
-    static var classicInterface: Bool {
-      didSet {
-        let alert = NSAlert()
-        alert.messageText = Localized.UI.alertMessageRelaunchRequired
-        alert.runModal()
-      }
-    }
-
     @Storage(key: "general.menu-bar-icon", defaultValue: .filledDate)
     static var menuBarIcon: MenuBarIcon {
       didSet {
@@ -118,7 +109,6 @@ enum Appearance: Codable {
 
 enum ContentScale: Double, Codable {
   case `default` = 1.0
-  case compact = 0.9
   case roomy = 1.1
 }
 
@@ -155,8 +145,13 @@ enum PastEventsStyle: String, Codable {
 @MainActor
 @propertyWrapper
 struct Storage<T: Codable> {
+  private final class CacheBox {
+    var value: T?
+  }
+
   private let key: String
   private let defaultValue: T
+  private let cache = CacheBox()
 
   init(key: String, defaultValue: T) {
     self.key = key
@@ -165,14 +160,21 @@ struct Storage<T: Codable> {
 
   var wrappedValue: T {
     get {
-      guard let data = UserDefaults.standard.object(forKey: key) as? Data else {
+      if let cached = cache.value {
+        return cached
+      }
+
+      guard let data = UserDefaults.standard.object(forKey: key) as? Data,
+            let decoded = try? Coders.decoder.decode(T.self, from: data) else {
+        cache.value = defaultValue
         return defaultValue
       }
 
-      let value = try? Coders.decoder.decode(T.self, from: data)
-      return value ?? defaultValue
+      cache.value = decoded
+      return decoded
     }
     set {
+      cache.value = newValue
       let data = try? Coders.encoder.encode(newValue)
       UserDefaults.standard.set(data, forKey: key)
     }

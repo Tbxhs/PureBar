@@ -11,7 +11,6 @@ import PureBarKit
 
 @MainActor
 protocol HeaderViewDelegate: AnyObject {
-  func headerView(_ sender: HeaderView, moveTo date: Date)
   func headerView(_ sender: HeaderView, moveBy offset: Int)
   func headerViewGotoToday(_ sender: HeaderView)
 }
@@ -75,7 +74,7 @@ final class HeaderView: NSView {
     }
 
     button.toolTip = Localized.UI.buttonTitleGotoToday
-    button.alphaValue = 0  // Hidden by default
+    button.isHidden = true
     return button
   }()
 
@@ -99,6 +98,7 @@ final class HeaderView: NSView {
 
   private var previousDate: Date = .distantPast
   private var currentIconStyle: HolidayIconStyle?
+  private var activeSnapshots = [ObjectIdentifier: TextLabel]()
 
   init() {
     super.init(frame: .zero)
@@ -178,7 +178,6 @@ final class HeaderView: NSView {
 extension HeaderView {
   enum ButtonIdentifier {
     case previous
-    case actions
     case next
   }
 
@@ -204,6 +203,7 @@ extension HeaderView {
         animateLabel(primaryLabel, to: newPrimary, forward: forward, delay: primaryDelay)
       }
     } else {
+      clearActiveSnapshots()
       primaryLabel.stringValue = newPrimary
       secondaryLabel.stringValue = newSecondary
     }
@@ -216,7 +216,7 @@ extension HeaderView {
   func updateTodayButtonState(for date: Date) {
     let isCurrentMonth = Calendar.solar.isDate(date, inSameMonthAs: Date.now)
     // Hide button when viewing current month, show when viewing other months
-    actionsButton.alphaValue = isCurrentMonth ? 0 : 1
+    actionsButton.isHidden = isCurrentMonth
   }
 
   func updateTodayButtonIcon() {
@@ -245,7 +245,6 @@ extension HeaderView {
     let button = {
       switch identifier {
       case .previous: return previousButton
-      case .actions: return actionsButton
       case .next: return nextButton
       }
     }()
@@ -302,8 +301,16 @@ private extension HeaderView {
     }()
   }
 
+  func clearActiveSnapshots() {
+    activeSnapshots.values.forEach { $0.removeFromSuperview() }
+    activeSnapshots.removeAll()
+  }
+
   /// Ticker-style animation: old text slides out, new text slides in
   func animateLabel(_ label: TextLabel, to newValue: String, forward: Bool, delay: TimeInterval = 0) {
+    let labelKey = ObjectIdentifier(label)
+    activeSnapshots.removeValue(forKey: labelKey)?.removeFromSuperview()
+
     let slideOffset = Constants.slideOffset
     let direction: CGFloat = forward ? -1 : 1  // forward = slide up (negative Y)
 
@@ -314,6 +321,7 @@ private extension HeaderView {
     snapshot.textColor = label.textColor
     snapshot.translatesAutoresizingMaskIntoConstraints = false
     snapshot.alphaValue = 1
+    activeSnapshots[labelKey] = snapshot
 
     dateContainer.addSubview(snapshot)
     NSLayoutConstraint.activate([
@@ -334,7 +342,7 @@ private extension HeaderView {
     snapshot.wantsLayer = true
     label.layer?.transform = CATransform3DMakeTranslation(0, entryOffset, 0)
 
-    let animate = {
+    let animate = { @MainActor [weak self] in
       NSAnimationContext.runAnimationGroup { context in
         context.duration = Constants.animationDuration
         context.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0, 0, 1)
@@ -347,13 +355,20 @@ private extension HeaderView {
         // New text slides in + appears
         label.animator().alphaValue = 1
         label.layer?.transform = CATransform3DIdentity
-      } completionHandler: {
-        snapshot.removeFromSuperview()
+      } completionHandler: { [weak self] in
+        Task { @MainActor [weak self] in
+          snapshot.removeFromSuperview()
+          if self?.activeSnapshots[labelKey] === snapshot {
+            self?.activeSnapshots.removeValue(forKey: labelKey)
+          }
+        }
       }
     }
 
     if delay > 0 {
-      DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: animate)
+      DispatchQueue.main.asyncAfter(deadline: .now() + delay) { @MainActor in
+        animate()
+      }
     } else {
       animate()
     }

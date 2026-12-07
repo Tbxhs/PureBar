@@ -26,7 +26,7 @@ public final class LunarCalendar: Sendable {
 
    Example: ["1901": ["0106": 22]], Jan 6th, 1901 is Xiaohan (小寒).
    */
-  private let allData: [String: SolarTerms]? = {
+  private let allData: [String: SolarTerms] = {
     guard let url = Bundle.module.url(forResource: "data", withExtension: "json") else {
       fatalError("Missing data.json to continue")
     }
@@ -41,15 +41,14 @@ public final class LunarCalendar: Sendable {
 
     // Reduce the data from indices (array) to key values (hash table) to have O(1) lookup complexity
     return dict.reduce(into: [String: SolarTerms]()) { result, item in
-      result[item.key] = item.value.reduce(into: SolarTerms()) {
-        // firstIndex is O(n), that's why we transform the data from indices to key values
-        $0[$1] = item.value.firstIndex(of: $1)
+      result[item.key] = item.value.enumerated().reduce(into: SolarTerms()) {
+        $0[$1.element] = $1.offset
       }
     }
   }()
 
   public func info(of year: Int) -> LunarInfo? {
-    guard let solarTerms = allData?[String(year)] as? SolarTerms else {
+    guard let solarTerms = allData[String(year)] else {
       Logger.log(.info, "Missing solar terms for year: \(year)")
       return nil
     }

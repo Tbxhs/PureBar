@@ -79,10 +79,11 @@ public extension EKCalendarItem {
       return false
     }
 
-    let rangeOfItem = startOfItem...endOfItem
-    let rangeOfDay = startOfDay...endOfDay
+    guard startOfItem <= endOfItem, startOfDay <= endOfDay else {
+      return false
+    }
 
-    return rangeOfItem.overlaps(rangeOfDay)
+    return startOfItem <= endOfDay && endOfItem >= startOfDay
   }
 }
 

@@ -8,11 +8,8 @@ import AppKit
 
 /**
  Like UIButton in UIKit, supports custom highlight states.
-
- It has a configurable `hitTestInsets` to make the hitTest rect larger.
  */
 public class CustomButton: NSButton {
-  public var hitTestInsets: CGPoint = .zero
   public var onMouseHover: ((_ isHovered: Bool) -> Void)?
 
   private var trackingArea: NSTrackingArea?
@@ -56,10 +53,18 @@ public class CustomButton: NSButton {
   }
 
   override public func mouseDown(with event: NSEvent) {
+    guard isEnabled, !isHidden else {
+      return
+    }
+
     isHighlighted = true
   }
 
   override public func mouseUp(with event: NSEvent) {
+    guard isEnabled, !isHidden else {
+      return
+    }
+
     isHighlighted = false
 
     if isMouseWithinBounds(event: event) {
@@ -70,11 +75,19 @@ public class CustomButton: NSButton {
   }
 
   override public func mouseDragged(with event: NSEvent) {
+    guard isEnabled, !isHidden else {
+      return
+    }
+
     isHighlighted = isMouseWithinBounds(event: event)
   }
 
   override public func mouseEntered(with event: NSEvent) {
     super.mouseEntered(with: event)
+    guard isEnabled, !isHidden else {
+      return
+    }
+
     onMouseHover?(true)
   }
 
@@ -82,22 +95,13 @@ public class CustomButton: NSButton {
     super.mouseExited(with: event)
     onMouseHover?(false)
   }
-
-  override public func hitTest(_ point: CGPoint) -> NSView? {
-    hitTestRect.contains(point) ? self : super.hitTest(point)
-  }
 }
 
 // MARK: - Private
 
 private extension CustomButton {
-  var hitTestRect: CGRect {
-    frame.insetBy(dx: hitTestInsets.x, dy: hitTestInsets.y)
-  }
-
   func isMouseWithinBounds(event: NSEvent) -> Bool {
     let point = convert(event.locationInWindow, from: nil)
-    let bounds = CGRect(origin: hitTestInsets, size: hitTestRect.size)
     return isMousePoint(point, in: bounds)
   }
 }

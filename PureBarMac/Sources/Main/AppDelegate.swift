@@ -8,12 +8,9 @@
 import AppKit
 import EventKit
 import PureBarKit
-#if canImport(Sparkle)
-import Sparkle
-#endif
 
 class AppDelegate: NSObject, NSApplicationDelegate {
-  private lazy var statusItem: NSStatusItem = {
+  private(set) lazy var statusItem: NSStatusItem = {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     item.autosaveName = Bundle.main.bundleName
     item.behavior = .terminationOnRemoval
@@ -21,14 +18,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     return item
   }()
 
-  private weak var presentedPopover: NSPopover?
+  private(set) weak var presentedPopover: NSPopover?
   private var dateRefreshTimer: DateRefreshTimer?
+  private var holidayRefreshTimer: Timer?
+  private var eventMonitors = [Any]()
   private var popoverClosedTime: TimeInterval = 0
   private var countingDate: Date?
-
-#if canImport(Sparkle)
-  private var sparkleController: SPUStandardUpdaterController?
-#endif
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     Logger.log(.info, "applicationDidFinishLaunching: start")
@@ -42,9 +37,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 #if canImport(Sparkle)
     // Initialize Sparkle updater on the main thread before any checkForUpdates call.
-    let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-    sparkleController = controller
-    AppUpdater.configureSparkleController(controller)
+    // Sparkle handles periodic background checks automatically via SUEnableAutomaticChecks.
+    AppUpdater.configureSparkle()
     Logger.log(.info, "Sparkle updater configured")
 #endif
 
@@ -58,62 +52,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     updateDateRefreshTimer()
     Logger.log(.info, "Date refresh timer configured")
 
-    // Observe events that do not require a specific window
-    NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-      if event.keyCode == .kVK_ANSI_Q && event.deviceIndependentFlags == .command {
-        NSApp.terminate(nil)
-        return nil
-      }
-
-      if event.keyCode == .kVK_ANSI_W && event.deviceIndependentFlags == .command {
-        event.window?.close()
-        return nil
-      }
-
-      return event
-    }
-
-    // We don't rely on the button's target-action,
-    // because we want to keep the button highlighted when the popover is shown.
-    NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
-      if let self, self.shouldOpenPanel(for: event) {
-        self.openPanel()
-        return nil
-      }
-
-      return event
-    }
-
-    // Handle right-click to show context menu
-    NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown) { [weak self] event in
-      guard let self else {
-        return event
-      }
-
-      if event.window == self.statusItem.button?.window {
-        self.showContextMenu()
-        return nil
-      }
-
-      return event
-    }
-
-    // Observe clicks outside the app
-    NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
-      guard let popover = self?.presentedPopover else {
-        return
-      }
-
-      // When the app is activated, clicking on other status items would not always close ours
-      if popover.isShown && popover.behavior != .applicationDefined {
-        popover.close()
-      }
-    }
+    registerEventMonitors()
 
     Logger.log(.info, "Requesting calendar access and preload")
     Task {
       await CalendarManager.default.requestAccessIfNeeded()
-      CalendarManager.default.preload(date: .now)
+      await CalendarManager.default.preload(date: .now)
       Logger.log(.info, "Calendar preload finished")
 
       // We don't even have a main window, open the panel for initial launch
@@ -129,28 +73,31 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       }
     }
 
-    let silentlyCheckUpdates: @Sendable () -> Void = {
-      Task {
-        await AppUpdater.checkForUpdates(explicitly: false)
-      }
-
+    let fetchHolidays: @Sendable () -> Void = {
       Task {
         await HolidayManager.default.fetchDefaultHolidays()
       }
     }
 
-    Logger.log(.info, "Scheduling update checks")
-    // Check for updates on launch with a delay
-    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: silentlyCheckUpdates)
+    Logger.log(.info, "Scheduling holiday updates")
+    // Fetch holiday updates on launch with a delay
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: fetchHolidays)
 
-    // Check for updates on a weekly basis, for users who never quit apps
-    Timer.scheduledTimer(withTimeInterval: 7 * 24 * 60 * 60, repeats: true) { _ in
-      silentlyCheckUpdates()
+    // Fetch holiday updates on a weekly basis, for users who never quit apps
+    holidayRefreshTimer = Timer.scheduledTimer(withTimeInterval: 7 * 24 * 60 * 60, repeats: true) { _ in
+      fetchHolidays()
     }
     Logger.log(.info, "applicationDidFinishLaunching: observers registering")
 
     addObservers()
     Logger.log(.info, "applicationDidFinishLaunching: finished")
+  }
+
+  func applicationWillTerminate(_ notification: Notification) {
+    holidayRefreshTimer?.invalidate()
+    holidayRefreshTimer = nil
+    eventMonitors.forEach { NSEvent.removeMonitor($0) }
+    eventMonitors.removeAll()
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -217,20 +164,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   @MainActor
   private func updateTitleOnly() {
     // Fallback display mode: text only (localized)
-    let dateFormatter = DateFormatter()
-    dateFormatter.setLocalizedDateFormatFromTemplate("MMMd EEE")
-    let dateText = dateFormatter.string(from: Date.now)
+    let dateText = Constants.fallbackMenuBarDateFormatter.string(from: Date.now)
     statusItem.button?.title = dateText
   }
 
   @MainActor
   private func getAccessibilityLabel() -> String {
-    return getFormattedDateString()
+    getFormattedDateString()
   }
 
   @MainActor
   private func getFormattedDateString() -> String {
-    return DateFormatter.fullDate.string(from: Date.now)
+    Constants.fullDateFormatter.string(from: Date.now)
   }
 
   @MainActor
@@ -247,7 +192,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let currentDate = Date.now
     statusItem.button?.toolTip = [
       getFormattedDateString(),
-      DateFormatter.lunarDate.string(from: currentDate).removingLeadingDigits,
+      Constants.lunarDateFormatter.string(from: currentDate).removingLeadingDigits,
     ].joined(separator: "\n\n")
   }
 
@@ -276,6 +221,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   @MainActor
+  func closePopover() {
+    presentedPopover?.close()
+  }
+
+  @MainActor
+  func applyAppearance(_ appearance: Appearance) {
+    AppPreferences.General.appearance = appearance
+    NSApp.appearance = appearance.resolved()
+    presentedPopover?.contentViewController?.view.window?.appearance = NSApp.appearance
+  }
+
+  @MainActor
+  func togglePinnedOnTop() {
+    AppPreferences.General.pinnedOnTop.toggle()
+    presentedPopover?.behavior = AppPreferences.General.pinnedOnTop ? .applicationDefined : .transient
+  }
+
+  @MainActor
   func openCalendar(targetDate: Date) {
     guard presentedPopover?.isShown == true else {
       return
@@ -288,9 +251,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   /**
    Reload the currently presented popover, if any, to apply preference changes immediately.
-
-   Menu actions are built against a temporary AppMainVC (see showContextMenu),
-   so changes made while a popover is open would otherwise not be visible until it is reopened.
    */
   @MainActor
   func reloadPresentedPopover() {
@@ -319,8 +279,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let alert = NSAlert()
     alert.messageText = String(
       format: Localized.Calendar.daysBetweenTemplate,
-      DateFormatter.mediumDate.string(from: min(startDate, targetDate)),
-      DateFormatter.mediumDate.string(from: max(startDate, targetDate)),
+      Constants.mediumDateFormatter.string(from: min(startDate, targetDate)),
+      Constants.mediumDateFormatter.string(from: max(startDate, targetDate)),
       abs(daysBetween)
     )
 
@@ -330,12 +290,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension AppDelegate {
   /**
-   Close and reopen the calendar popover so layout-mode changes (e.g. hiding lunar dates)
-   rebuild the grid from scratch instead of patching visible cells in place.
+   Close and reopen the calendar popover so layout-mode changes (e.g. hiding lunar dates,
+   reducing motion or transparency) rebuild the panel from scratch.
    */
   @MainActor
-  func recreatePresentedPopover() {
-    guard presentedPopover?.isShown == true else {
+  func recreatePresentedPopover(onlyIfShown: Bool = true) {
+    let wasShown = presentedPopover?.isShown == true
+    guard !onlyIfShown || wasShown else {
       return
     }
 
@@ -371,6 +332,79 @@ extension AppDelegate: NSPopoverDelegate {
 
 @MainActor
 private extension AppDelegate {
+  enum Constants {
+    static let fullDateFormatter: DateFormatter = .fullDate
+    static let mediumDateFormatter: DateFormatter = .mediumDate
+    static let lunarDateFormatter: DateFormatter = .lunarDate
+    static let fallbackMenuBarDateFormatter: DateFormatter = {
+      let formatter = DateFormatter()
+      formatter.setLocalizedDateFormatFromTemplate("MMMd EEE")
+      return formatter
+    }()
+  }
+
+  func registerEventMonitors() {
+    // Observe events that do not require a specific window
+    if let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { event in
+      if event.keyCode == .kVK_ANSI_Q && event.deviceIndependentFlags == .command {
+        NSApp.terminate(nil)
+        return nil
+      }
+
+      if event.keyCode == .kVK_ANSI_W && event.deviceIndependentFlags == .command {
+        event.window?.close()
+        return nil
+      }
+
+      return event
+    }) {
+      eventMonitors.append(monitor)
+    }
+
+    // We don't rely on the button's target-action,
+    // because we want to keep the button highlighted when the popover is shown.
+    if let monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] event in
+      if let self, self.shouldOpenPanel(for: event) {
+        self.openPanel()
+        return nil
+      }
+
+      return event
+    }) {
+      eventMonitors.append(monitor)
+    }
+
+    // Handle right-click to show context menu
+    if let monitor = NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown, handler: { [weak self] event in
+      guard let self else {
+        return event
+      }
+
+      if event.window == self.statusItem.button?.window {
+        self.showContextMenu()
+        return nil
+      }
+
+      return event
+    }) {
+      eventMonitors.append(monitor)
+    }
+
+    // Observe clicks outside the app
+    if let monitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] _ in
+      guard let popover = self?.presentedPopover else {
+        return
+      }
+
+      // When the app is activated, clicking on other status items would not always close ours
+      if popover.isShown && popover.behavior != .applicationDefined {
+        popover.close()
+      }
+    }) {
+      eventMonitors.append(monitor)
+    }
+  }
+
   // periphery:ignore:parameters notification
   @objc func calendarDayDidChange(_ notification: Notification) {
     DispatchQueue.main.async {
@@ -397,13 +431,6 @@ private extension AppDelegate {
       self,
       selector: #selector(windowDidResignKey(_:)),
       name: NSWindow.didResignKeyNotification,
-      object: nil
-    )
-
-    NotificationCenter.default.addObserver(
-      self,
-      selector: #selector(menuBarIconDidChange(_:)),
-      name: .menuBarIconDidChange,
       object: nil
     )
 
@@ -466,11 +493,6 @@ private extension AppDelegate {
     updateTooltip()
   }
 
-  // periphery:ignore:parameters notification
-  @objc func menuBarIconDidChange(_ notification: Notification) {
-    updateMenuBarIcon()
-  }
-
   func shouldOpenPanel(for event: NSEvent) -> Bool {
     guard event.window == statusItem.button?.window else {
       // The click was outside the status window
@@ -504,22 +526,13 @@ private extension AppDelegate {
       return
     }
 
-    // Create a temporary AppMainVC to access its menu creation methods
-    let tempVC = AppMainVC.createPopover().contentViewController as? AppMainVC
-    guard let vc = tempVC else {
-      Logger.assertFail("Failed to create temporary AppMainVC for context menu")
-      return
-    }
-
-    // Create the context menu
     let menu = NSMenu()
-    menu.addItem(vc.menuItemPreferences)
+    menu.addItem(menuItemPreferences)
     menu.addSeparator()
-    menu.addItem(vc.menuItemAboutAndHelp)
+    menu.addItem(menuItemAboutAndHelp)
     menu.addSeparator()
-    menu.addItem(vc.menuItemQuit)
+    menu.addItem(menuItemQuit)
 
-    // Show the menu
     statusItem.menu = menu
     button.performClick(nil)
     statusItem.menu = nil

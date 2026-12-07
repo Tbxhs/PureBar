@@ -6,7 +6,6 @@ import PackageDescription
 let package = Package(
   name: "PureBarKit",
   platforms: [
-    .iOS(.v17),
     .macOS(.v14),
   ],
   products: [
@@ -24,9 +23,6 @@ let package = Package(
       path: "Sources",
       resources: [
         .process("LunarCalendar/Resources"),
-      ],
-      swiftSettings: [
-        .enableExperimentalFeature("StrictConcurrency")
       ],
       plugins: [
         .plugin(name: "SwiftLint", package: "PureBarTools"),

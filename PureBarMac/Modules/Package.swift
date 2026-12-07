@@ -19,7 +19,7 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(path: "../PureBarTools"),
+    .package(path: "../../PureBarTools"),
   ],
   targets: [
     .target(

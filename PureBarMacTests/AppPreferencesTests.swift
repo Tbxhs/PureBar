@@ -39,6 +39,32 @@ final class AppPreferencesTests: XCTestCase {
     AppPreferences.Mocked.setObjects.toggle("Foo")
     XCTAssertEqual(AppPreferences.Mocked.setObjects, Set(["Bar"]))
   }
+
+  func testDateRefreshTimerDoesNotRetainSelf() {
+    weak var weakTimer: DateRefreshTimer?
+    do {
+      let timer = DateRefreshTimer {}
+      timer.dateFormat = "HH:mm:ss"
+      weakTimer = timer
+      XCTAssertNotNil(weakTimer)
+    }
+    XCTAssertNil(weakTimer)
+  }
+
+  func testHolidayIconFactoryReturnsCachedImages() {
+    let firstHoliday = HolidayIconFactory.holidayIcon(style: .textBadge)
+    let secondHoliday = HolidayIconFactory.holidayIcon(style: .textBadge)
+    XCTAssertIdentical(firstHoliday, secondHoliday)
+
+    let firstWorkday = HolidayIconFactory.workdayIcon(style: .symbol)
+    let secondWorkday = HolidayIconFactory.workdayIcon(style: .symbol)
+    XCTAssertIdentical(firstWorkday, secondWorkday)
+
+    let firstPreview = HolidayIconFactory.menuPreviewIcon(style: .default)
+    let secondPreview = HolidayIconFactory.menuPreviewIcon(style: .default)
+    XCTAssertIdentical(firstPreview, secondPreview)
+    XCTAssertGreaterThan(HolidayIconFactory.menuPreviewIcon(style: .symbol).size.width, 0)
+  }
 }
 
 // MARK: - Private
